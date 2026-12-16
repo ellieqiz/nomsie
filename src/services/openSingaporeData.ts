@@ -624,7 +624,7 @@ export async function fetchLiveOpenStreetMapRestaurants(
   // Check sessionStorage cache for instant revisits in browser
   try {
     if (typeof sessionStorage !== 'undefined') {
-      const raw = sessionStorage.getItem(`nomsie_osm_v3_${cacheKey}`);
+      const raw = sessionStorage.getItem(`nomsie_osm_v4_${cacheKey}`);
       if (raw) {
         const parsed = JSON.parse(raw) as Restaurant[];
         if (Array.isArray(parsed) && parsed.length > 0) {
@@ -711,8 +711,41 @@ export async function fetchLiveOpenStreetMapRestaurants(
     .filter((item): item is NonNullable<typeof item> => item !== null)
     .sort((a, b) => a.distanceM - b.distanceM);
 
+  // Verified permanently closed Singapore outlets (guards against stale OpenStreetMap nodes)
+  const ISLANDWIDE_CLOSED_BRANDS = /\b(prata wala|itacho sushi|seoul yummy)\b/i;
+  const CLOSED_MALL_BRANCHES: { pattern: RegExp; lat: number; lng: number; radiusM: number }[] = [
+    { pattern: /food republic|canton paradise/i, lat: 1.3341, lng: 103.7429, radiusM: 320 }, // Westgate
+    { pattern: /\ba-?one\b|nam\s*nam/i, lat: 1.3397, lng: 103.7067, radiusM: 320 }, // Jurong Point
+    { pattern: /march[eé]/i, lat: 1.3332, lng: 103.7436, radiusM: 320 }, // JEM
+    { pattern: /ma maison/i, lat: 1.3005, lng: 103.8554, radiusM: 300 }, // Bugis Junction
+    { pattern: /paradise dynasty|putien|crystal jade|five guys|surrey hills/i, lat: 1.304, lng: 103.8318, radiusM: 280 }, // ION Orchard
+    { pattern: /tim ho wan/i, lat: 1.3007, lng: 103.8451, radiusM: 300 }, // Plaza Singapura
+    { pattern: /jinjja/i, lat: 1.3602, lng: 103.9898, radiusM: 350 }, // Jewel Changi
+    { pattern: /fish\s*&\s*co|crystal jade|thai\s*express/i, lat: 1.2644, lng: 103.822, radiusM: 350 }, // VivoCity
+    { pattern: /dian xiao er/i, lat: 1.2862, lng: 103.8271, radiusM: 300 }, // Tiong Bahru Plaza
+  ];
+
   for (const item of enriched) {
     const tags = item.el.tags ?? {};
+    // Skip nodes explicitly marked closed, disused, abandoned, or ended on OSM
+    if (
+      tags['disused:amenity'] ||
+      tags['abandoned:amenity'] ||
+      tags['was:amenity'] ||
+      tags['closed:amenity'] ||
+      tags.end_date ||
+      /^(closed|off)$/i.test((tags.opening_hours || '').trim())
+    ) {
+      continue;
+    }
+    if (ISLANDWIDE_CLOSED_BRANDS.test(item.name)) continue;
+    const isKnownClosedBranch = CLOSED_MALL_BRANCHES.some(
+      (entry) =>
+        entry.pattern.test(item.name) &&
+        haversineWalkingM(item.lat, item.lng, entry.lat, entry.lng) <= entry.radiusM
+    );
+    if (isKnownClosedBranch) continue;
+
     const normName = item.name.toLowerCase().replace(/[^a-z0-9]/g, '');
     if (!normName || seenNames.has(normName)) continue;
     // Skip pure drink kiosks / convenience stores and multi-stall food courts or hawker centres
@@ -840,7 +873,7 @@ export async function fetchLiveOpenStreetMapRestaurants(
   try {
     if (typeof sessionStorage !== 'undefined' && mapped.length > 0) {
       sessionStorage.setItem(
-        `nomsie_osm_v3_${cacheKey}`,
+        `nomsie_osm_v4_${cacheKey}`,
         JSON.stringify(mapped)
       );
     }
