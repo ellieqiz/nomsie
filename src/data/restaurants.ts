@@ -1,4 +1,6 @@
 import { FOOD_PHOTOS } from '../components/FoodPhoto';
+import { MORE_RESTAURANTS } from './moreRestaurants';
+import { MALL_TOP_UP_RESTAURANTS } from './mallTopUpRestaurants';
 import type {
   BudgetTier,
   CuisineStyle,
@@ -675,9 +677,9 @@ export const RESTAURANTS: Restaurant[] = [
     cuisines: ['Chinese', 'Local'],
     foodTypes: ['Rice', 'Soup', 'Seafood', 'Light Meals'],
     tastes: ['Mild', 'Light', 'Rich'],
-    budgetTiers: ['S$15–20'],
-    startingPrice: 15.5,
-    priceRangeLabel: 'S$15–20',
+    budgetTiers: ['S$10–15', 'S$15–20'],
+    startingPrice: 13.8,
+    priceRangeLabel: 'S$14–20',
     summary: 'Piping-hot claypot porridge, braised rice, and nourishing double-boiled soups.',
     illustration: 'rice',
     photoUrl: FOOD_PHOTOS.rice,
@@ -1246,9 +1248,9 @@ export const RESTAURANTS: Restaurant[] = [
     cuisines: ['Chinese'],
     foodTypes: ['Noodles', 'Rice', 'Soup', 'Light Meals'],
     tastes: ['Mild', 'Light', 'Spicy', 'Rich'],
-    budgetTiers: ['S$15–20'],
-    startingPrice: 15.2,
-    priceRangeLabel: 'S$15–20',
+    budgetTiers: ['S$10–15', 'S$15–20'],
+    startingPrice: 12.8,
+    priceRangeLabel: 'S$13–20',
     summary: 'Delicate broths, silky egg fried rice, and hand-pleated dumplings.',
     illustration: 'noodles',
     photoUrl: FOOD_PHOTOS.noodles,
@@ -2602,6 +2604,8 @@ export const RESTAURANTS: Restaurant[] = [
       },
     ],
   },
+  ...MORE_RESTAURANTS,
+  ...MALL_TOP_UP_RESTAURANTS,
 ];
 
 export function getLocationById(id: string | null): LocationHub | undefined {
@@ -2696,13 +2700,8 @@ export function findMatchingRestaurants(filters: SearchFilters): Restaurant[] {
   const selectedLoc = getLocationById(filters.locationId);
 
   const filtered = RESTAURANTS.filter((restaurant) => {
-    if (selectedLoc) {
-      const restLoc = getLocationById(restaurant.locationId);
-      const isSameMall = restaurant.locationId === selectedLoc.id;
-      const isSameRegion = restLoc?.region === selectedLoc.region;
-      if (!isSameMall && !isSameRegion) {
-        return false;
-      }
+    if (selectedLoc && restaurant.locationId !== selectedLoc.id) {
+      return false;
     }
 
     if (filters.foodTypes.length > 0) {

@@ -490,16 +490,12 @@ export default function App() {
               onBack={goBack}
               onOpenEditFilters={() => navigate('edit-filters')}
               onViewRestaurant={handleViewRestaurant}
-              onSelectDishPreview={(restaurant, dish) => {
-                setSelectedRestaurantId(restaurant.id);
-                setPreselectedDishId(dish.id);
-                navigate('dish-recommendations');
-              }}
               onOpenMoreOptions={() => navigate('more-options')}
               onRefreshPicks={() =>
-                setTopPickIndex(
-                  (prev) => (prev + 1) % matchingRestaurants.length
-                )
+                setTopPickIndex((prev) => {
+                  const step = matchingRestaurants.length > 3 ? 3 : 1;
+                  return (prev + step) % matchingRestaurants.length;
+                })
               }
             />
           ) : (
@@ -558,7 +554,11 @@ export default function App() {
         {currentScreen === 'more-options' && (
           <MoreOptionsScreen
             restaurants={
-              matchingRestaurants.length > 0 ? matchingRestaurants : RESTAURANTS
+              matchingRestaurants.length > 0
+                ? matchingRestaurants
+                : filters.locationId
+                  ? RESTAURANTS.filter((r) => r.locationId === filters.locationId)
+                  : RESTAURANTS
             }
             filters={filters}
             onBack={goBack}

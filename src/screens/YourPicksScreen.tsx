@@ -7,11 +7,10 @@ import {
 import {
   formatDistance,
   getLocationById,
-  getMatchingDishes,
   getOpenStatus,
   getRestaurantDistanceM,
 } from '../data/restaurants';
-import type { MenuDish, Restaurant, SearchFilters } from '../types';
+import type { Restaurant, SearchFilters } from '../types';
 import { FoodPhoto } from '../components/FoodPhoto';
 
 interface YourPicksScreenProps {
@@ -21,7 +20,6 @@ interface YourPicksScreenProps {
   onBack: () => void;
   onOpenEditFilters: () => void;
   onViewRestaurant: (restaurant: Restaurant) => void;
-  onSelectDishPreview: (restaurant: Restaurant, dish: MenuDish) => void;
   onOpenMoreOptions: () => void;
   onRefreshPicks: () => void;
 }
@@ -33,19 +31,25 @@ export function YourPicksScreen({
   onBack,
   onOpenEditFilters,
   onViewRestaurant,
-  onSelectDishPreview,
   onOpenMoreOptions,
   onRefreshPicks,
 }: YourPicksScreenProps) {
-  const topPick = restaurants[topPickIndex % restaurants.length];
+  const primaryIndex = topPickIndex % restaurants.length;
+  const topPick = restaurants[primaryIndex];
   const distanceM = getRestaurantDistanceM(topPick, filters.locationId);
   const openStatus = getOpenStatus(topPick);
-  const matchingDishes = getMatchingDishes(topPick, filters);
-  const previewDishes = (
-    matchingDishes.length > 0 ? matchingDishes : topPick.dishes
-  ).slice(0, 2);
 
-  const remainingCount = Math.max(0, restaurants.length - 1);
+  const secondaryPicks: Restaurant[] = [];
+  for (let offset = 1; offset <= 2 && offset < restaurants.length; offset += 1) {
+    secondaryPicks.push(
+      restaurants[(primaryIndex + offset) % restaurants.length]
+    );
+  }
+
+  const remainingCount = Math.max(
+    0,
+    restaurants.length - 1 - secondaryPicks.length
+  );
   const activeLocation = getLocationById(filters.locationId);
 
   return (
@@ -84,7 +88,7 @@ export function YourPicksScreen({
       </div>
 
       <div className="space-y-4">
-        {/* Top Match Featured Card */}
+        {/* Primary Recommendation Featured Restaurant Card */}
         <article className="rounded-3xl bg-white border border-[#EAE2D7] p-4 sm:p-5 space-y-4">
           {/* Editorial Food Photo Banner */}
           <div className="relative rounded-2xl bg-[#F7E9B9] h-52 sm:h-56 overflow-hidden">
@@ -97,7 +101,7 @@ export function YourPicksScreen({
             />
             <div className="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[#332B2B]/45 to-transparent pointer-events-none" />
             <span className="absolute top-3.5 left-3.5 px-2.5 py-1 rounded-md bg-[#FFFBF2]/95 text-[10px] font-semibold tracking-[0.06em] uppercase text-[#332B2B] shadow-xs">
-              Top Match #{(topPickIndex % restaurants.length) + 1}
+              Top Pick #{primaryIndex + 1}
             </span>
           </div>
 
@@ -134,38 +138,70 @@ export function YourPicksScreen({
           </button>
         </article>
 
-        {/* Dish Previews + More Options + Refresh */}
+        {/* Secondary Restaurant Recommendations + More Options + Refresh */}
         <div className="space-y-4">
-          {/* 2-Column Dish Preview Cards */}
-          <div className="grid grid-cols-2 gap-3">
-            {previewDishes.map((dish) => (
-              <button
-                key={dish.id}
-                type="button"
-                onClick={() => onSelectDishPreview(topPick, dish)}
-                className="rounded-2xl bg-white border border-[#EAE2D7] hover:border-[#CCA0A3] p-3 text-left transition-colors duration-150 flex flex-col focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B77F83]"
+          {secondaryPicks.length > 0 && (
+            <div className="space-y-2.5">
+              <div className="px-0.5 flex items-center justify-between">
+                <span className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#766B6B]">
+                  Also great nearby
+                </span>
+              </div>
+
+              <div
+                className={`grid gap-3 ${
+                  secondaryPicks.length === 1 ? 'grid-cols-1' : 'grid-cols-2'
+                }`}
               >
-                <div className="rounded-xl overflow-hidden h-28 w-full mb-2.5">
-                  <FoodPhoto
-                    src={dish.photoUrl ?? topPick.photoUrl}
-                    kind={dish.illustration}
-                    crop={dish.photoCrop ?? topPick.photoCrop}
-                    alt={dish.name}
-                    fallbackSize="sm"
-                  />
-                </div>
-                <span className="text-[13px] font-semibold text-[#332B2B] leading-snug line-clamp-2">
-                  {dish.name}
-                </span>
-                <span className="text-[11px] text-[#8C8080] mt-1">
-                  {dish.foodTypes[0]} · {dish.priceLabel}
-                </span>
-                <span className="text-xs font-semibold text-[#332B2B] tabular-nums mt-1.5">
-                  {dish.priceLabel}
-                </span>
-              </button>
-            ))}
-          </div>
+                {secondaryPicks.map((restaurant) => {
+                  const secDistance = getRestaurantDistanceM(
+                    restaurant,
+                    filters.locationId
+                  );
+                  const secStatus = getOpenStatus(restaurant);
+                  return (
+                    <button
+                      key={restaurant.id}
+                      type="button"
+                      onClick={() => onViewRestaurant(restaurant)}
+                      className="rounded-2xl bg-white border border-[#EAE2D7] hover:border-[#CCA0A3] p-3 text-left transition-colors duration-150 flex flex-col focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B77F83]"
+                    >
+                      <div className="rounded-xl overflow-hidden h-28 w-full mb-2.5">
+                        <FoodPhoto
+                          src={restaurant.photoUrl}
+                          kind={restaurant.illustration}
+                          crop={restaurant.photoCrop}
+                          alt={restaurant.name}
+                          fallbackSize="sm"
+                        />
+                      </div>
+                      <span className="text-[13px] font-semibold text-[#332B2B] leading-snug line-clamp-2">
+                        {restaurant.name}
+                      </span>
+                      <span className="text-[11px] text-[#766B6B] mt-1 line-clamp-1">
+                        {restaurant.subtitle}
+                      </span>
+                      <span className="text-[11px] text-[#8C8080] mt-0.5 truncate">
+                        {restaurant.mallName} · {formatDistance(secDistance)}
+                      </span>
+                      <div className="mt-auto pt-2 flex items-center justify-between gap-1 text-xs">
+                        <span className="font-semibold text-[#332B2B] tabular-nums">
+                          {restaurant.priceRangeLabel}
+                        </span>
+                        <span
+                          className={`text-[11px] font-medium ${
+                            secStatus.isOpen ? 'text-[#5A7554]' : 'text-[#8C8080]'
+                          }`}
+                        >
+                          {secStatus.isOpen ? 'Open' : 'Closed'}
+                        </span>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
 
           {/* Need more options? Card */}
           <button

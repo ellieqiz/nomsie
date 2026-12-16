@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   ChevronLeft,
   ChevronRight,
@@ -34,6 +34,19 @@ export function LocationPickerScreen({
   const [draftUseCurrent, setDraftUseCurrent] = useState<boolean>(
     useCurrentLocation
   );
+
+  useEffect(() => {
+    if (draftUseCurrent && currentLocationId) {
+      setDraftLocationId(currentLocationId);
+    }
+  }, [draftUseCurrent, currentLocationId]);
+
+  const selectedLocation =
+    LOCATIONS.find(
+      (loc) =>
+        loc.id ===
+        (draftUseCurrent ? currentLocationId ?? LOCATIONS[0].id : draftLocationId)
+    ) ?? LOCATIONS[0];
 
   const normalized = query.trim().toLowerCase();
   const filteredLocations: LocationHub[] = normalized
@@ -191,19 +204,23 @@ export function LocationPickerScreen({
         )}
       </div>
 
-      {/* Primary CTA */}
-      <button
-        type="button"
-        onClick={() =>
-          onConfirmLocation(
-            draftUseCurrent ? currentLocationId ?? LOCATIONS[0].id : draftLocationId,
-            draftUseCurrent
-          )
-        }
-        className="w-full min-h-[52px] px-6 py-3.5 rounded-2xl bg-[#B77F83] hover:bg-[#9F696D] active:scale-[0.99] text-white text-sm font-semibold transition-all duration-150 shadow-[0_2px_10px_rgba(183,127,131,0.2)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#332B2B]"
-      >
-        Use selected location
-      </button>
+      {/* Sticky Mobile-Friendly Primary CTA */}
+      <div className="sticky bottom-0 -mx-6 px-6 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] bg-[#FFFBF2]/95 backdrop-blur-md border-t border-[#EAE2D7]/80">
+        <button
+          type="button"
+          onClick={() =>
+            onConfirmLocation(
+              draftUseCurrent ? currentLocationId ?? LOCATIONS[0].id : draftLocationId,
+              draftUseCurrent
+            )
+          }
+          className="w-full min-h-[52px] px-6 py-3.5 rounded-2xl bg-[#B77F83] hover:bg-[#9F696D] active:scale-[0.99] text-white text-sm font-semibold transition-all duration-150 shadow-[0_2px_10px_rgba(183,127,131,0.2)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#332B2B]"
+        >
+          {draftUseCurrent
+            ? `Use current location (${selectedLocation.name})`
+            : `Use ${selectedLocation.name}`}
+        </button>
+      </div>
     </div>
   );
 }
