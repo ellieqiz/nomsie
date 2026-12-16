@@ -1,0 +1,70 @@
+import { useState } from 'react';
+import type { IllustrationKind, PhotoCrop } from '../types';
+import { FoodIllustration } from './FoodIllustration';
+
+export const FOOD_PHOTOS = {
+  soup: '/src/assets/images/food_fish_soup_1797389709599.jpg',
+  noodles: '/src/assets/images/food_ramen_noodles_1797389711656.jpg',
+  rice: '/src/assets/images/food_rice_claypot_1797389713770.jpg',
+  hotpot: '/src/assets/images/food_hotpot_broth_1797389712632.jpg',
+  grilled: '/src/assets/images/food_grilled_seafood_1797389711026.jpg',
+  seafood: '/src/assets/images/food_grilled_seafood_1797389711026.jpg',
+  light: '/src/assets/images/food_light_vietnamese_1797389713165.jpg',
+} as const;
+
+export function getPhotoForKind(kind: IllustrationKind): string {
+  return FOOD_PHOTOS[kind] ?? FOOD_PHOTOS.soup;
+}
+
+interface FoodPhotoProps {
+  src?: string;
+  kind: IllustrationKind;
+  alt: string;
+  crop?: PhotoCrop;
+  className?: string;
+  fallbackSize?: 'sm' | 'md' | 'lg';
+}
+
+export function FoodPhoto({
+  src,
+  kind,
+  alt,
+  crop = 'center',
+  className = '',
+  fallbackSize = 'md',
+}: FoodPhotoProps) {
+  const [failed, setFailed] = useState(false);
+  const resolvedSrc = src || getPhotoForKind(kind);
+
+  const objectPos =
+    crop === 'left'
+      ? 'object-left'
+      : crop === 'right'
+        ? 'object-right'
+        : 'object-center';
+
+  if (failed || !resolvedSrc) {
+    return (
+      <div
+        className={`w-full h-full bg-[#F7E9B9] flex items-center justify-center ${className}`}
+      >
+        <FoodIllustration kind={kind} size={fallbackSize} />
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className={`relative w-full h-full overflow-hidden bg-[#F7E9B9] ${className}`}
+    >
+      <img
+        src={resolvedSrc}
+        alt={alt}
+        referrerPolicy="no-referrer"
+        loading="lazy"
+        onError={() => setFailed(true)}
+        className={`w-full h-full object-cover ${objectPos} transition-opacity duration-200`}
+      />
+    </div>
+  );
+}

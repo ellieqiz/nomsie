@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <rect width="512" height="512" rx="112" fill="#FFFBF2"/>
+  <circle cx="256" cy="256" r="192" fill="#F7E9B9"/>
+  <!-- Gentle steam wisps -->
+  <path d="M204 166C204 148 220 140 220 122" stroke="#B77F83" stroke-width="14" stroke-linecap="round"/>
+  <path d="M256 154C256 134 274 126 274 106" stroke="#B77F83" stroke-width="14" stroke-linecap="round"/>
+  <path d="M308 166C308 148 324 140 324 122" stroke="#B77F83" stroke-width="14" stroke-linecap="round"/>
+  <!-- Broth rim -->
+  <ellipse cx="256" cy="238" rx="126" ry="38" fill="#FFFBF2"/>
+  <ellipse cx="256" cy="242" rx="108" ry="26" fill="#F2D794"/>
+  <!-- Garnish details -->
+  <ellipse cx="222" cy="240" rx="28" ry="13" fill="#FFFBF2"/>
+  <ellipse cx="290" cy="244" rx="26" ry="12" fill="#E3B3B6"/>
+  <circle cx="256" cy="228" r="9" fill="#84A67A"/>
+  <circle cx="274" cy="234" r="7" fill="#84A67A"/>
+  <!-- Dusty Rose ceramic bowl -->
+  <path d="M130 238C130 318 186 368 256 368C326 368 382 318 382 238H130Z" fill="#B77F83"/>
+  <path d="M160 264C174 308 212 336 256 336" stroke="#FFFBF2" stroke-opacity="0.35" stroke-width="12" stroke-linecap="round"/>
+  <rect x="202" y="362" width="108" height="22" rx="11" fill="#9A6468"/>
+</svg>

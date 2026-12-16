@@ -1,0 +1,10 @@
+{
+  "name": "Nomsie",
+  "description": "Nomsie is a warm, calm food-first app that helps you decide where to eat and what to order based on your location, cravings, and budget.",
+  "requestFramePermissions": [
+    "geolocation"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
