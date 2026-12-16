@@ -8,8 +8,10 @@ import {
   X,
 } from 'lucide-react';
 import { RESTAURANTS } from '../data/restaurants';
+import { useLanguage } from '../i18n/LanguageContext';
 import type { Restaurant, SavedDecision } from '../types';
 import { FoodPhoto } from './FoodPhoto';
+import { PWAInstallButton } from './PWAInstallButton';
 
 interface UndoAction {
   label: string;
@@ -19,6 +21,7 @@ interface UndoAction {
 interface SavedDrawerProps {
   open: boolean;
   favoriteIds: string[];
+  extraRestaurants?: Restaurant[];
   recentDecisions: SavedDecision[];
   onClose: () => void;
   onSelectRestaurant: (restaurant: Restaurant) => void;
@@ -34,6 +37,7 @@ interface SavedDrawerProps {
 export function SavedDrawer({
   open,
   favoriteIds,
+  extraRestaurants = [],
   recentDecisions,
   onClose,
   onSelectRestaurant,
@@ -45,20 +49,31 @@ export function SavedDrawer({
   onClearDecisions,
   onRestoreDecisions,
 }: SavedDrawerProps) {
+  const {
+    tr,
+    displayMall,
+    displayRestaurantName,
+    displayDishName,
+    displayPriceLabel,
+  } = useLanguage();
   const [undoAction, setUndoAction] = useState<UndoAction | null>(null);
 
   if (!open) return null;
 
+  const catalog = [...RESTAURANTS, ...extraRestaurants];
   // Preserve the user's custom saved order
   const savedRestaurants = favoriteIds
-    .map((id) => RESTAURANTS.find((r) => r.id === id))
+    .map((id) => catalog.find((r) => r.id === id))
     .filter((r): r is Restaurant => Boolean(r));
 
   const handleUnsaveRestaurant = (restaurant: Restaurant) => {
     const previous = [...favoriteIds];
     onToggleFavorite(restaurant.id);
     setUndoAction({
-      label: `Removed ${restaurant.shortName}`,
+      label: tr(
+        `Removed ${displayRestaurantName(restaurant)}`,
+        `已移除 ${displayRestaurantName(restaurant)}`
+      ),
       restore: () => onRestoreFavorites(previous),
     });
   };
@@ -67,7 +82,7 @@ export function SavedDrawer({
     const previous = [...favoriteIds];
     onClearFavorites();
     setUndoAction({
-      label: 'Cleared saved places',
+      label: tr('Cleared saved places', '已清空收藏列表'),
       restore: () => onRestoreFavorites(previous),
     });
   };
@@ -76,7 +91,10 @@ export function SavedDrawer({
     const previous = [...recentDecisions];
     onRemoveDecision(item.id);
     setUndoAction({
-      label: `Removed ${item.dishName}`,
+      label: tr(
+        `Removed ${item.dishName}`,
+        `已删除 ${displayDishName(item.dishName)}`
+      ),
       restore: () => onRestoreDecisions(previous),
     });
   };
@@ -85,7 +103,7 @@ export function SavedDrawer({
     const previous = [...recentDecisions];
     onClearDecisions();
     setUndoAction({
-      label: 'Cleared recent decisions',
+      label: tr('Cleared recent decisions', '已清空历史记录'),
       restore: () => onRestoreDecisions(previous),
     });
   };
@@ -106,14 +124,16 @@ export function SavedDrawer({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between mb-5">
-          <h2 className="text-lg font-bold text-[#332B2B]">Saved & Recent</h2>
+          <h2 className="text-lg font-bold text-[#332B2B]">
+            {tr('Saved & Recent', '收藏与最近记录')}
+          </h2>
           <button
             type="button"
             onClick={() => {
               setUndoAction(null);
               onClose();
             }}
-            aria-label="Close drawer"
+            aria-label={tr('Close drawer', '关闭')}
             className="min-h-[44px] min-w-[44px] -mr-2 rounded-xl inline-flex items-center justify-center text-[#766B6B] hover:bg-[#F3ECE0] hover:text-[#332B2B]"
           >
             <X className="w-5 h-5" />
@@ -135,7 +155,7 @@ export function SavedDrawer({
               className="inline-flex items-center gap-1 text-xs font-semibold text-[#9F696D] hover:text-[#332B2B] whitespace-nowrap shrink-0"
             >
               <RotateCcw className="w-3.5 h-3.5" />
-              Undo
+              {tr('Undo', '撤销')}
             </button>
           </div>
         )}
@@ -144,7 +164,10 @@ export function SavedDrawer({
         <section className="mb-8">
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#766B6B]">
-              Saved places ({savedRestaurants.length})
+              {tr(
+                `Saved places (${savedRestaurants.length})`,
+                `已收藏餐厅（${savedRestaurants.length}）`
+              )}
             </h3>
             {savedRestaurants.length > 0 && (
               <button
@@ -152,14 +175,17 @@ export function SavedDrawer({
                 onClick={handleClearAllFavorites}
                 className="text-xs font-medium text-[#9F696D] hover:text-[#332B2B] transition-colors"
               >
-                Clear all
+                {tr('Clear all', '清空')}
               </button>
             )}
           </div>
 
           {savedRestaurants.length === 0 ? (
             <p className="text-sm text-[#766B6B] bg-white rounded-2xl border border-[#EAE2D7] p-4">
-              Tap the heart icon on any restaurant to save it here for later.
+              {tr(
+                'Tap the heart icon on any restaurant to save it here for later.',
+                '点击餐厅详情页右上角的爱心，就能把喜欢的店收藏在这里。'
+              )}
             </p>
           ) : (
             <div className="space-y-2.5">
@@ -191,10 +217,10 @@ export function SavedDrawer({
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="text-sm font-semibold text-[#332B2B] truncate">
-                          {restaurant.name}
+                          {displayRestaurantName(restaurant)}
                         </div>
                         <div className="text-xs text-[#766B6B] truncate">
-                          {restaurant.mallName} · {restaurant.priceRangeLabel}
+                          {displayMall(restaurant.mallName)} · {displayPriceLabel(restaurant.priceRangeLabel)}
                         </div>
                       </div>
                     </button>
@@ -212,7 +238,7 @@ export function SavedDrawer({
                               className="min-h-[36px] px-2.5 rounded-lg border border-[#EAE2D7] bg-[#FFFBF2] hover:border-[#CCA0A3] disabled:opacity-35 disabled:cursor-not-allowed inline-flex items-center gap-1 text-xs font-medium text-[#5C5252] transition-colors"
                             >
                               <ArrowUp className="w-3.5 h-3.5" />
-                              Up
+                              {tr('Up', '上移')}
                             </button>
                             <button
                               type="button"
@@ -224,7 +250,7 @@ export function SavedDrawer({
                               className="min-h-[36px] px-2.5 rounded-lg border border-[#EAE2D7] bg-[#FFFBF2] hover:border-[#CCA0A3] disabled:opacity-35 disabled:cursor-not-allowed inline-flex items-center gap-1 text-xs font-medium text-[#5C5252] transition-colors"
                             >
                               <ArrowDown className="w-3.5 h-3.5" />
-                              Down
+                              {tr('Down', '下移')}
                             </button>
                           </>
                         )}
@@ -237,7 +263,7 @@ export function SavedDrawer({
                         className="min-h-[36px] px-3 rounded-lg bg-[#F3E5E6]/70 hover:bg-[#F3E5E6] inline-flex items-center gap-1.5 text-xs font-semibold text-[#9F696D] hover:text-[#332B2B] transition-colors"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
-                        Remove
+                        {tr('Remove', '移除')}
                       </button>
                     </div>
                   </div>
@@ -251,7 +277,10 @@ export function SavedDrawer({
         <section>
           <div className="flex items-center justify-between mb-3">
             <h3 className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#766B6B]">
-              Recent decisions ({recentDecisions.length})
+              {tr(
+                `Recent decisions (${recentDecisions.length})`,
+                `最近吃过（${recentDecisions.length}）`
+              )}
             </h3>
             {recentDecisions.length > 0 && (
               <button
@@ -259,14 +288,17 @@ export function SavedDrawer({
                 onClick={handleClearAllDecisions}
                 className="text-xs font-medium text-[#9F696D] hover:text-[#332B2B] transition-colors"
               >
-                Clear history
+                {tr('Clear history', '清空记录')}
               </button>
             )}
           </div>
 
           {recentDecisions.length === 0 ? (
             <p className="text-sm text-[#766B6B] bg-white rounded-2xl border border-[#EAE2D7] p-4">
-              Meals you decide on will appear here so you can revisit favourites.
+              {tr(
+                'Meals you decide on will appear here so you can revisit favourites.',
+                '你决定去吃的餐食会记录在这里，方便以后回味。'
+              )}
             </p>
           ) : (
             <div className="space-y-2.5">
@@ -303,13 +335,13 @@ export function SavedDrawer({
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="text-sm font-semibold text-[#332B2B] truncate">
-                          {item.dishName}
+                          {displayDishName(item.dishName)}
                         </div>
                         <div className="text-xs text-[#766B6B] truncate">
-                          {item.restaurantName} · {item.mallName}
+                          {displayRestaurantName(item.restaurantName)} · {displayMall(item.mallName)}
                         </div>
                         <div className="text-[11px] text-[#9E9393] tabular-nums mt-0.5">
-                          {item.priceLabel} · {item.decidedAt}
+                          {displayPriceLabel(item.priceLabel)} · {item.decidedAt}
                         </div>
                       </div>
                     </button>
@@ -351,6 +383,10 @@ export function SavedDrawer({
             </div>
           )}
         </section>
+
+        <div className="mt-auto pt-6">
+          <PWAInstallButton variant="row" />
+        </div>
       </div>
     </div>
   );

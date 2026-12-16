@@ -4,18 +4,25 @@
  */
 
 import { useEffect, useMemo, useState } from 'react';
-import { Heart } from 'lucide-react';
+import { Globe, Heart } from 'lucide-react';
 import {
   BUDGET_TIERS,
   RESTAURANTS,
   findMatchingRestaurants,
   findNearestHub,
+  getActiveLocation,
   getMatchingDishes,
 } from './data/restaurants';
+import {
+  fetchLiveOpenStreetMapRestaurants,
+  getNearbyOfficialHawkerCentres,
+  haversineWalkingM,
+} from './services/openSingaporeData';
 import type {
   BudgetTier,
   CuisineStyle,
   FoodType,
+  LocationHub,
   MenuDish,
   Restaurant,
   RestaurantReview,
@@ -26,7 +33,11 @@ import type {
 } from './types';
 import { HomeScreen } from './screens/HomeScreen';
 import { LocationPickerScreen } from './screens/LocationPickerScreen';
-import { YourPicksScreen } from './screens/YourPicksScreen';
+import {
+  YourPicksScreen,
+  applyDietaryQuickFilter,
+  type DietaryQuickFilter,
+} from './screens/YourPicksScreen';
 import { EditFiltersScreen } from './screens/EditFiltersScreen';
 import { RestaurantDetailsScreen } from './screens/RestaurantDetailsScreen';
 import { DishRecommendationsScreen } from './screens/DishRecommendationsScreen';
@@ -38,18 +49,21 @@ import { DecisionConfirmedScreen } from './screens/DecisionConfirmedScreen';
 import { SavedDrawer } from './components/SavedDrawer';
 import { PWAInstallButton } from './components/PWAInstallButton';
 import { OfflineIndicator } from './components/OfflineIndicator';
+import { useLanguage } from './i18n/LanguageContext';
 
 const FAVORITES_KEY = 'what_to_eat_favorites_v1';
 const DECISIONS_KEY = 'what_to_eat_decisions_v1';
 const REVIEWS_KEY = 'nomsie_reviews_v1';
+const SAVED_OPEN_PLACES_KEY = 'nomsie_saved_open_places_v1';
 
 const DEFAULT_FILTERS: SearchFilters = {
   locationId: 'jurong-point',
+  customLocation: null,
   useCurrentLocation: true,
   foodTypes: [],
   cuisines: [],
   tastes: [],
-  budget: 'S$10–15',
+  budgets: ['S$10–15'],
 };
 
 function loadJson<T>(key: string, fallback: T): T {
@@ -63,11 +77,13 @@ function loadJson<T>(key: string, fallback: T): T {
 }
 
 export default function App() {
+  const { lang, toggleLang, tr } = useLanguage();
   const [screenStack, setScreenStack] = useState<ScreenId[]>(['home']);
   const [filters, setFilters] = useState<SearchFilters>(DEFAULT_FILTERS);
   const [isLocating, setIsLocating] = useState(false);
 
   const [topPickIndex, setTopPickIndex] = useState(0);
+  const [dietaryFilter, setDietaryFilter] = useState<DietaryQuickFilter>(null);
   const [selectedRestaurantId, setSelectedRestaurantId] = useState<string>(
     RESTAURANTS[0].id
   );
@@ -93,9 +109,50 @@ export default function App() {
   const [userReviewsMap, setUserReviewsMap] = useState<
     Record<string, RestaurantReview[]>
   >(() => loadJson<Record<string, RestaurantReview[]>>(REVIEWS_KEY, {}));
+  const [savedOpenPlaces, setSavedOpenPlaces] = useState<Restaurant[]>(() =>
+    loadJson<Restaurant[]>(SAVED_OPEN_PLACES_KEY, [])
+  );
+  const [liveRestaurants, setLiveRestaurants] = useState<Restaurant[]>([]);
+  const [isLoadingLive, setIsLoadingLive] = useState(false);
   const [savedDrawerOpen, setSavedDrawerOpen] = useState(false);
 
   const currentScreen = screenStack[screenStack.length - 1];
+  const activeLocation = useMemo(() => getActiveLocation(filters), [filters]);
+
+  // Fetch real individual Singapore restaurants (OpenStreetMap) + official hawker centres (Data.gov.sg)
+  useEffect(() => {
+    if (!activeLocation) {
+      setLiveRestaurants([]);
+      setIsLoadingLive(false);
+      return;
+    }
+
+    const controller = new AbortController();
+    const nearbyHawkers = getNearbyOfficialHawkerCentres(activeLocation, 1200);
+    setLiveRestaurants(nearbyHawkers);
+    setIsLoadingLive(true);
+
+    const osmRadiusM = activeLocation.isCustom ? 950 : 650;
+    fetchLiveOpenStreetMapRestaurants(
+      activeLocation,
+      osmRadiusM,
+      controller.signal
+    )
+      .then((osmPlaces) => {
+        if (controller.signal.aborted) return;
+        setLiveRestaurants([...osmPlaces, ...nearbyHawkers]);
+      })
+      .catch(() => {
+        // Keep official Data.gov.sg hawker centres + curated mall restaurants silently on network error
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setIsLoadingLive(false);
+        }
+      });
+
+    return () => controller.abort();
+  }, [activeLocation?.id, activeLocation?.lat, activeLocation?.lng]);
 
   useEffect(() => {
     try {
@@ -104,6 +161,17 @@ export default function App() {
       // Ignore storage quota errors
     }
   }, [favoriteIds]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(
+        SAVED_OPEN_PLACES_KEY,
+        JSON.stringify(savedOpenPlaces)
+      );
+    } catch {
+      // Ignore storage quota errors
+    }
+  }, [savedOpenPlaces]);
 
   useEffect(() => {
     try {
@@ -129,15 +197,31 @@ export default function App() {
   }, [currentScreen]);
 
   const matchingRestaurants = useMemo(
-    () => findMatchingRestaurants(filters),
-    [filters]
+    () => findMatchingRestaurants(filters, liveRestaurants),
+    [filters, liveRestaurants]
+  );
+
+  const allExtraRestaurants = useMemo(() => {
+    const byId = new Map<string, Restaurant>();
+    for (const r of liveRestaurants) byId.set(r.id, r);
+    for (const r of savedOpenPlaces) {
+      if (!byId.has(r.id)) byId.set(r.id, r);
+    }
+    return Array.from(byId.values());
+  }, [liveRestaurants, savedOpenPlaces]);
+
+  const allAvailableRestaurants = useMemo(
+    () => [...RESTAURANTS, ...allExtraRestaurants],
+    [allExtraRestaurants]
   );
 
   const selectedRestaurant =
-    RESTAURANTS.find((r) => r.id === selectedRestaurantId) ?? RESTAURANTS[0];
+    allAvailableRestaurants.find((r) => r.id === selectedRestaurantId) ??
+    RESTAURANTS[0];
 
   const surpriseRestaurant =
-    RESTAURANTS.find((r) => r.id === surpriseRestaurantId) ?? RESTAURANTS[0];
+    allAvailableRestaurants.find((r) => r.id === surpriseRestaurantId) ??
+    RESTAURANTS[0];
 
   const surpriseFeaturedDish = useMemo(() => {
     const matched = getMatchingDishes(surpriseRestaurant, filters);
@@ -164,8 +248,18 @@ export default function App() {
   ) => {
     setFilters(nextFilters);
     setTopPickIndex(0);
-    const results = findMatchingRestaurants(nextFilters);
-    const target: ScreenId = results.length > 0 ? 'your-picks' : 'no-results';
+    setDietaryFilter(null);
+    const nextHub = getActiveLocation(nextFilters);
+    const sameHubAsCurrent =
+      nextHub && activeLocation && nextHub.id === activeLocation.id;
+    const immediateLive = sameHubAsCurrent
+      ? liveRestaurants
+      : nextHub
+        ? getNearbyOfficialHawkerCentres(nextHub, 1200)
+        : [];
+    const results = findMatchingRestaurants(nextFilters, immediateLive);
+    const target: ScreenId =
+      results.length > 0 || !sameHubAsCurrent ? 'your-picks' : 'no-results';
     if (replaceCurrent) {
       setScreenStack(['home', target]);
     } else {
@@ -179,6 +273,7 @@ export default function App() {
       setFilters((prev) => ({
         ...prev,
         locationId: 'jurong-point',
+        customLocation: null,
         useCurrentLocation: true,
       }));
       setIsLocating(false);
@@ -187,26 +282,59 @@ export default function App() {
 
     navigator.geolocation.getCurrentPosition(
       (pos) => {
-        const nearest = findNearestHub(
-          pos.coords.latitude,
-          pos.coords.longitude
+        const { latitude, longitude } = pos.coords;
+        const nearest = findNearestHub(latitude, longitude);
+        const distToHub = haversineWalkingM(
+          latitude,
+          longitude,
+          nearest.lat,
+          nearest.lng
         );
-        setFilters((prev) => ({
-          ...prev,
-          locationId: nearest.id,
-          useCurrentLocation: true,
-        }));
+        const inSingapore =
+          latitude >= 1.15 &&
+          latitude <= 1.48 &&
+          longitude >= 103.58 &&
+          longitude <= 104.08;
+
+        if (distToHub <= 800 || !inSingapore) {
+          setFilters((prev) => ({
+            ...prev,
+            locationId: nearest.id,
+            customLocation: null,
+            useCurrentLocation: true,
+          }));
+        } else {
+          const gpsHub: LocationHub = {
+            id: `gps-${latitude.toFixed(4)}-${longitude.toFixed(4)}`,
+            name: 'Your Current Area',
+            address: `Near ${nearest.name}, Singapore`,
+            area: nearest.area,
+            postalCode: '',
+            region: nearest.region,
+            mrtExit: `Near ${nearest.name}`,
+            lat: latitude,
+            lng: longitude,
+            isCustom: true,
+          };
+          setFilters((prev) => ({
+            ...prev,
+            locationId: gpsHub.id,
+            customLocation: gpsHub,
+            useCurrentLocation: true,
+          }));
+        }
         setIsLocating(false);
       },
       () => {
         setFilters((prev) => ({
           ...prev,
           locationId: 'jurong-point',
+          customLocation: null,
           useCurrentLocation: true,
         }));
         setIsLocating(false);
       },
-      { timeout: 3500 }
+      { timeout: 4000 }
     );
   };
 
@@ -245,7 +373,9 @@ export default function App() {
   const handleSelectBudget = (b: BudgetTier) => {
     setFilters((prev) => ({
       ...prev,
-      budget: prev.budget === b ? null : b,
+      budgets: prev.budgets.includes(b)
+        ? prev.budgets.filter((item) => item !== b)
+        : [...prev.budgets, b],
     }));
   };
 
@@ -260,15 +390,18 @@ export default function App() {
 
   const pickSurprisePool = (activeFilters: SearchFilters): Restaurant[] => {
     // First try matching exact filters; if none, broaden to location-only nearby spots
-    const exact = findMatchingRestaurants(activeFilters);
+    const exact = findMatchingRestaurants(activeFilters, liveRestaurants);
     if (exact.length > 0) return exact;
-    const nearbyOnly = findMatchingRestaurants({
-      ...activeFilters,
-      foodTypes: [],
-      cuisines: [],
-      tastes: [],
-      budget: null,
-    });
+    const nearbyOnly = findMatchingRestaurants(
+      {
+        ...activeFilters,
+        foodTypes: [],
+        cuisines: [],
+        tastes: [],
+        budgets: [],
+      },
+      liveRestaurants
+    );
     return nearbyOnly.length > 0 ? nearbyOnly : RESTAURANTS;
   };
 
@@ -290,7 +423,21 @@ export default function App() {
     if (next) setSurpriseRestaurantId(next.id);
   };
 
+  const persistOpenPlaceSnapshot = (restaurant: Restaurant) => {
+    if (restaurant.dataSource !== 'osm' && restaurant.dataSource !== 'datagov') {
+      return;
+    }
+    setSavedOpenPlaces((prev) => {
+      const filtered = prev.filter((item) => item.id !== restaurant.id);
+      return [restaurant, ...filtered].slice(0, 40);
+    });
+  };
+
   const handleToggleFavorite = (restaurantId: string) => {
+    const found = allAvailableRestaurants.find((r) => r.id === restaurantId);
+    if (found && !favoriteIds.includes(restaurantId)) {
+      persistOpenPlaceSnapshot(found);
+    }
     setFavoriteIds((prev) =>
       prev.includes(restaurantId)
         ? prev.filter((id) => id !== restaurantId)
@@ -327,6 +474,7 @@ export default function App() {
   };
 
   const handleViewRestaurant = (restaurant: Restaurant) => {
+    persistOpenPlaceSnapshot(restaurant);
     setSelectedRestaurantId(restaurant.id);
     navigate('restaurant-details');
   };
@@ -339,6 +487,7 @@ export default function App() {
   };
 
   const handleConfirmDecision = (restaurant: Restaurant, dish: MenuDish) => {
+    persistOpenPlaceSnapshot(restaurant);
     setSelectedRestaurantId(restaurant.id);
     setDecidedDish(dish);
     const entry: SavedDecision = {
@@ -365,12 +514,18 @@ export default function App() {
 
   // Smart recovery handlers for No Results screen
   const handleIncreaseBudget = () => {
-    const idx = filters.budget ? BUDGET_TIERS.indexOf(filters.budget) : -1;
-    const nextBudget =
-      idx >= 0 && idx < BUDGET_TIERS.length - 1
-        ? BUDGET_TIERS[idx + 1]
-        : null;
-    runSearchWithFilters({ ...filters, budget: nextBudget }, true);
+    if (filters.budgets.length === 0) {
+      runSearchWithFilters({ ...filters, budgets: [] }, true);
+      return;
+    }
+    const highestIdx = Math.max(
+      ...filters.budgets.map((b) => BUDGET_TIERS.indexOf(b))
+    );
+    const nextBudgets =
+      highestIdx >= 0 && highestIdx < BUDGET_TIERS.length - 1
+        ? [...filters.budgets, BUDGET_TIERS[highestIdx + 1]]
+        : [];
+    runSearchWithFilters({ ...filters, budgets: nextBudgets }, true);
   };
 
   const handleRemoveOnePreference = () => {
@@ -395,7 +550,7 @@ export default function App() {
       );
       return;
     }
-    runSearchWithFilters({ ...filters, budget: null }, true);
+    runSearchWithFilters({ ...filters, budgets: [] }, true);
   };
 
   const savedCount = favoriteIds.length + recentDecisions.length;
@@ -414,12 +569,25 @@ export default function App() {
           </button>
 
           <div className="flex items-center gap-1.5">
-            <PWAInstallButton />
+            {/* Minimal borderless single-tap language toggle */}
+            <button
+              type="button"
+              onClick={toggleLang}
+              aria-label={tr('Switch to Chinese', '切换为英文')}
+              className="min-h-[44px] px-2.5 rounded-xl inline-flex items-center gap-1.5 text-[13px] font-medium text-[#766B6B] hover:text-[#332B2B] hover:bg-[#F3ECE0] transition-colors whitespace-nowrap"
+            >
+              <Globe className="w-4 h-4 text-[#8C8080]" strokeWidth={1.8} />
+              <span>{lang === 'en' ? '中文' : 'EN'}</span>
+            </button>
+
             <button
               type="button"
               onClick={() => setSavedDrawerOpen(true)}
-              aria-label="Open saved places and recent meals"
-              className="min-h-[44px] min-w-[44px] -mr-2 px-2 rounded-xl inline-flex items-center justify-center text-[#766B6B] hover:text-[#332B2B] transition-colors"
+              aria-label={tr(
+                'Open saved places and recent meals',
+                '打开收藏与最近记录'
+              )}
+              className="min-h-[44px] min-w-[44px] -mr-2 px-2 rounded-xl inline-flex items-center justify-center text-[#766B6B] hover:text-[#332B2B] hover:bg-[#F3ECE0] transition-colors"
             >
               <Heart
                 className={`w-5 h-5 ${
@@ -440,33 +608,41 @@ export default function App() {
       {/* Main Mobile-First Content Canvas (24px gutter matching iOS 24pt layout rules) */}
       <main className="flex-1 w-full max-w-xl mx-auto px-6 pt-5 pb-[calc(3rem+env(safe-area-inset-bottom))]">
         {currentScreen === 'home' && (
-          <HomeScreen
-            filters={filters}
-            matchCount={matchingRestaurants.length}
-            isLocating={isLocating}
-            onUseCurrentLocation={handleDetectCurrentLocation}
-            onOpenLocationPicker={() => navigate('location-picker')}
-            onToggleFoodType={handleToggleFoodType}
-            onToggleCuisine={handleToggleCuisine}
-            onToggleTaste={handleToggleTaste}
-            onSelectBudget={handleSelectBudget}
-            onClearPreferences={handleClearPreferences}
-            onFindFood={() => runSearchWithFilters(filters)}
-            onSurpriseMe={handleOpenSurpriseMe}
-          />
+          <>
+            <HomeScreen
+              filters={filters}
+              matchCount={matchingRestaurants.length}
+              isLocating={isLocating}
+              isLoadingLive={isLoadingLive}
+              onUseCurrentLocation={handleDetectCurrentLocation}
+              onOpenLocationPicker={() => navigate('location-picker')}
+              onToggleFoodType={handleToggleFoodType}
+              onToggleCuisine={handleToggleCuisine}
+              onToggleTaste={handleToggleTaste}
+              onSelectBudget={handleSelectBudget}
+              onClearPreferences={handleClearPreferences}
+              onFindFood={() => runSearchWithFilters(filters)}
+              onSurpriseMe={handleOpenSurpriseMe}
+            />
+            <div className="mt-6">
+              <PWAInstallButton variant="row" />
+            </div>
+          </>
         )}
 
         {currentScreen === 'location-picker' && (
           <LocationPickerScreen
             currentLocationId={filters.locationId}
+            customLocation={filters.customLocation}
             useCurrentLocation={filters.useCurrentLocation}
             isLocating={isLocating}
             onBack={goBack}
             onDetectCurrentLocation={handleDetectCurrentLocation}
-            onConfirmLocation={(locationId, isCurrent) => {
+            onConfirmLocation={(locationId, isCurrent, customLoc) => {
               const updated: SearchFilters = {
                 ...filters,
                 locationId,
+                customLocation: customLoc ?? null,
                 useCurrentLocation: isCurrent,
               };
               setFilters(updated);
@@ -487,17 +663,46 @@ export default function App() {
               restaurants={matchingRestaurants}
               topPickIndex={topPickIndex}
               filters={filters}
+              dietaryFilter={dietaryFilter}
+              onChangeDietaryFilter={(next) => {
+                setDietaryFilter(next);
+                setTopPickIndex(0);
+              }}
               onBack={goBack}
               onOpenEditFilters={() => navigate('edit-filters')}
               onViewRestaurant={handleViewRestaurant}
               onOpenMoreOptions={() => navigate('more-options')}
-              onRefreshPicks={() =>
+              onRefreshPicks={() => {
+                const activeList = applyDietaryQuickFilter(
+                  matchingRestaurants,
+                  dietaryFilter
+                );
+                const poolLen =
+                  activeList.length > 0
+                    ? activeList.length
+                    : matchingRestaurants.length;
                 setTopPickIndex((prev) => {
-                  const step = matchingRestaurants.length > 3 ? 3 : 1;
-                  return (prev + step) % matchingRestaurants.length;
-                })
-              }
+                  const step = poolLen > 3 ? 3 : 1;
+                  return (prev + step) % poolLen;
+                });
+              }}
             />
+          ) : isLoadingLive ? (
+            <div className="py-20 text-center space-y-3 animate-screen-enter">
+              <div className="w-10 h-10 mx-auto rounded-full border-2 border-[#EAE2D7] border-t-[#B77F83] animate-spin" />
+              <p className="text-sm font-medium text-[#332B2B]">
+                {tr(
+                  `Finding real places around ${activeLocation?.name ?? 'you'}…`,
+                  `正在查找 ${activeLocation?.name ?? '你附近'} 的真实餐厅…`
+                )}
+              </p>
+              <p className="text-xs text-[#766B6B]">
+                {tr(
+                  'Checking nearby restaurants & hawker centres',
+                  '正在搜索附近餐厅、食阁与小贩中心'
+                )}
+              </p>
+            </div>
           ) : (
             <NoResultsScreen
               onBack={goBack}
@@ -512,6 +717,7 @@ export default function App() {
         {currentScreen === 'edit-filters' && (
           <EditFiltersScreen
             filters={filters}
+            liveRestaurants={liveRestaurants}
             isLocating={isLocating}
             onBack={goBack}
             onUseCurrentLocation={handleDetectCurrentLocation}
@@ -536,6 +742,9 @@ export default function App() {
               setPreselectedDishId(dishId);
               navigate('dish-recommendations');
             }}
+            onConfirmOpenPlace={(restaurant) =>
+              handleConfirmDecision(restaurant, restaurant.dishes[0])
+            }
           />
         )}
 
@@ -553,13 +762,26 @@ export default function App() {
 
         {currentScreen === 'more-options' && (
           <MoreOptionsScreen
-            restaurants={
-              matchingRestaurants.length > 0
-                ? matchingRestaurants
-                : filters.locationId
-                  ? RESTAURANTS.filter((r) => r.locationId === filters.locationId)
-                  : RESTAURANTS
-            }
+            restaurants={(() => {
+              const base =
+                matchingRestaurants.length > 0
+                  ? matchingRestaurants
+                  : findMatchingRestaurants(
+                      {
+                        ...filters,
+                        foodTypes: [],
+                        cuisines: [],
+                        tastes: [],
+                        budgets: [],
+                      },
+                      liveRestaurants
+                    );
+              const dietaryFiltered = applyDietaryQuickFilter(
+                base,
+                dietaryFilter
+              );
+              return dietaryFiltered.length > 0 ? dietaryFiltered : base;
+            })()}
             filters={filters}
             onBack={goBack}
             onSelectRestaurant={handleViewRestaurant}
@@ -608,7 +830,7 @@ export default function App() {
             onBack={goBack}
             onBackToHome={goHome}
             onExploreMoreFood={() => {
-              const results = findMatchingRestaurants(filters);
+              const results = findMatchingRestaurants(filters, liveRestaurants);
               if (results.length > 0) {
                 setScreenStack(['home', 'your-picks']);
               } else {
@@ -624,6 +846,7 @@ export default function App() {
         open={savedDrawerOpen}
         favoriteIds={favoriteIds}
         recentDecisions={recentDecisions}
+        extraRestaurants={allExtraRestaurants}
         onClose={() => setSavedDrawerOpen(false)}
         onSelectRestaurant={handleViewRestaurant}
         onToggleFavorite={handleToggleFavorite}

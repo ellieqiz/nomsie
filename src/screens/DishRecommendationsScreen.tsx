@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Check, ChevronLeft } from 'lucide-react';
 import { getMatchingDishes } from '../data/restaurants';
+import { useLanguage } from '../i18n/LanguageContext';
 import type { MenuDish, Restaurant, SearchFilters } from '../types';
 import { FoodPhoto } from '../components/FoodPhoto';
 
@@ -19,6 +20,13 @@ export function DishRecommendationsScreen({
   onBack,
   onConfirmDecision,
 }: DishRecommendationsScreenProps) {
+  const {
+    tr,
+    displayRestaurantName,
+    displayDishName,
+    displayDishDescription,
+    displayPriceLabel,
+  } = useLanguage();
   // Strictly respect "Never recommend a dish that does not match the selected type."
   const matched = getMatchingDishes(restaurant, filters);
   const recommendedDishes = matched.length > 0 ? matched : restaurant.dishes;
@@ -48,17 +56,20 @@ export function DishRecommendationsScreen({
           className="inline-flex items-center gap-1 min-h-[44px] -ml-2 px-2 text-sm font-medium text-[#766B6B] hover:text-[#332B2B] transition-colors"
         >
           <ChevronLeft className="w-4 h-4" />
-          Back
+          {tr('Back', '返回')}
         </button>
       </div>
 
       {/* Heading */}
       <div className="mb-6">
         <h1 className="text-[26px] font-bold tracking-tight text-[#332B2B]">
-          What to Order?
+          {tr('What to Order?', '点哪一道好？')}
         </h1>
         <p className="mt-1 text-sm text-[#766B6B]">
-          Recommended dishes at {restaurant.shortName}.
+          {tr(
+            `Recommended dishes at ${displayRestaurantName(restaurant)}.`,
+            `${displayRestaurantName(restaurant)} 为你挑选的推荐菜品。`
+          )}
         </p>
       </div>
 
@@ -91,13 +102,13 @@ export function DishRecommendationsScreen({
 
               <div className="flex-1 min-w-0 pr-1">
                 <div className="text-sm sm:text-[15px] font-semibold text-[#332B2B] leading-snug">
-                  {dish.name}
+                  {displayDishName(dish)}
                 </div>
                 <div className="text-xs font-semibold text-[#5C5252] tabular-nums mt-0.5">
-                  {dish.priceLabel}
+                  {displayPriceLabel(dish.priceLabel)}
                 </div>
                 <p className="text-xs text-[#766B6B] mt-1.5 leading-relaxed line-clamp-2">
-                  {dish.description}
+                  {displayDishDescription(dish)}
                 </p>
               </div>
 
@@ -121,7 +132,7 @@ export function DishRecommendationsScreen({
         onClick={() => selectedDish && onConfirmDecision(selectedDish)}
         className="w-full min-h-[52px] px-6 py-3.5 rounded-2xl bg-[#B77F83] hover:bg-[#9F696D] active:scale-[0.99] text-white text-sm font-semibold transition-all duration-150 shadow-[0_2px_10px_rgba(183,127,131,0.2)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#332B2B]"
       >
-        I’ve Decided!
+        {tr('I’ve Decided!', '就点这道！')}
       </button>
     </div>
   );

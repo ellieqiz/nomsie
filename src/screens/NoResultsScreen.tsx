@@ -1,4 +1,5 @@
 import { ChevronLeft, ChevronRight, Search } from 'lucide-react';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface NoResultsScreenProps {
   onBack: () => void;
@@ -17,6 +18,8 @@ export function NoResultsScreen({
   onEditFilters,
   onChangeLocation,
 }: NoResultsScreenProps) {
+  const { tr } = useLanguage();
+
   return (
     <div className="animate-screen-enter max-w-xl mx-auto">
       {/* Top Bar */}
@@ -27,17 +30,20 @@ export function NoResultsScreen({
           className="inline-flex items-center gap-1 min-h-[44px] -ml-2 px-2 text-sm font-medium text-[#766B6B] hover:text-[#332B2B] transition-colors"
         >
           <ChevronLeft className="w-4 h-4" />
-          Back
+          {tr('Back', '返回')}
         </button>
       </div>
 
       {/* Heading */}
       <div className="mb-6">
         <h1 className="text-[26px] font-bold tracking-tight text-[#332B2B]">
-          No exact matches
+          {tr('No exact matches', '暂时没有完全匹配的餐厅')}
         </h1>
         <p className="mt-1 text-sm text-[#766B6B]">
-          A small change may help us find something suitable.
+          {tr(
+            'A small change may help us find something suitable.',
+            '稍微放宽一点条件，马上就能找到合适的选择。'
+          )}
         </p>
       </div>
 
@@ -54,7 +60,7 @@ export function NoResultsScreen({
       {/* Try Widening Your Search */}
       <div className="mb-8">
         <h2 className="text-sm font-semibold text-[#332B2B] mb-3">
-          Try widening your search
+          {tr('Try widening your search', '试试快捷放宽条件')}
         </h2>
 
         <div className="space-y-2.5">
@@ -65,10 +71,13 @@ export function NoResultsScreen({
           >
             <div>
               <div className="text-sm font-semibold text-[#332B2B]">
-                Increase your budget
+                {tr('Increase your budget', '放宽一档预算')}
               </div>
               <div className="text-xs text-[#766B6B] mt-0.5">
-                Include a slightly higher price range.
+                {tr(
+                  'Include a slightly higher price range.',
+                  '同时包含更高一档价位的餐厅。'
+                )}
               </div>
             </div>
             <ChevronRight className="w-4 h-4 text-[#9E9393] shrink-0" />
@@ -81,10 +90,10 @@ export function NoResultsScreen({
           >
             <div>
               <div className="text-sm font-semibold text-[#332B2B]">
-                Remove one food preference
+                {tr('Remove one food preference', '减少一个饮食偏好')}
               </div>
               <div className="text-xs text-[#766B6B] mt-0.5">
-                See more nearby options.
+                {tr('See more nearby options.', '查看更多附近的匹配餐厅。')}
               </div>
             </div>
             <ChevronRight className="w-4 h-4 text-[#9E9393] shrink-0" />
@@ -97,10 +106,10 @@ export function NoResultsScreen({
           >
             <div>
               <div className="text-sm font-semibold text-[#332B2B]">
-                Choose another location
+                {tr('Choose another location', '换一个商圈或区域')}
               </div>
               <div className="text-xs text-[#766B6B] mt-0.5">
-                Expand your search area.
+                {tr('Expand your search area.', '切换到附近其他商场或地铁站。')}
               </div>
             </div>
             <ChevronRight className="w-4 h-4 text-[#9E9393] shrink-0" />
@@ -115,7 +124,7 @@ export function NoResultsScreen({
           onClick={onEditFilters}
           className="w-full min-h-[52px] px-6 py-3.5 rounded-2xl bg-[#B77F83] hover:bg-[#9F696D] active:scale-[0.99] text-white text-sm font-semibold transition-all duration-150 shadow-[0_2px_10px_rgba(183,127,131,0.2)]"
         >
-          Edit Filters
+          {tr('Edit Filters', '调整筛选条件')}
         </button>
 
         <button
@@ -123,7 +132,7 @@ export function NoResultsScreen({
           onClick={onChangeLocation}
           className="w-full min-h-[48px] px-6 py-3 rounded-2xl bg-white border border-[#EAE2D7] hover:border-[#CCA0A3] text-sm font-semibold text-[#332B2B] transition-colors"
         >
-          Change Location
+          {tr('Change Location', '更换地点')}
         </button>
       </div>
     </div>

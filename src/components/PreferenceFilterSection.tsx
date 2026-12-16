@@ -4,6 +4,7 @@ import {
   FOOD_TYPES,
   TASTE_PREFERENCES,
 } from '../data/restaurants';
+import { useLanguage } from '../i18n/LanguageContext';
 import type {
   CuisineStyle,
   FoodType,
@@ -33,6 +34,7 @@ export function PreferenceFilterSection({
   onToggleCuisine,
   onClearPreferences,
 }: PreferenceFilterSectionProps) {
+  const { tr, labelFoodType, labelTaste, labelCuisine } = useLanguage();
   const [activeTab, setActiveTab] = useState<PreferenceTab>('food-type');
   const [limitNotice, setLimitNotice] = useState(false);
 
@@ -47,12 +49,20 @@ export function PreferenceFilterSection({
     onToggleFoodType(ft);
   };
 
-  const activeSummaryParts: string[] = [...foodTypes, ...tastes, ...cuisines];
+  const activeSummaryParts: string[] = [
+    ...foodTypes.map(labelFoodType),
+    ...tastes.map(labelTaste),
+    ...cuisines.map(labelCuisine),
+  ];
 
   const tabs: { id: PreferenceTab; label: string; count: number }[] = [
-    { id: 'food-type', label: 'Food type', count: foodTypes.length },
-    { id: 'taste', label: 'Taste', count: tastes.length },
-    { id: 'cuisine', label: 'Cuisine', count: cuisines.length },
+    {
+      id: 'food-type',
+      label: tr('Food type', '主食类型'),
+      count: foodTypes.length,
+    },
+    { id: 'taste', label: tr('Taste', '口味'), count: tastes.length },
+    { id: 'cuisine', label: tr('Cuisine', '菜系'), count: cuisines.length },
   ];
 
   return (
@@ -60,16 +70,16 @@ export function PreferenceFilterSection({
       <div className="flex items-baseline justify-between gap-2 mb-3">
         <h2 id={headingId} className="text-[12px] font-medium text-[#766B6B]">
           <span className="font-semibold text-[#5C5252]">
-            02 Food Preference
+            {tr('02 Food Preference', '02 想吃什么类型')}
           </span>{' '}
-          · Choose how you’d like to filter. All optional.
+          · {tr('Choose how you’d like to filter. All optional.', '自由筛选，均可不选。')}
         </h2>
       </div>
 
       {/* Unified Pill Segmented Track — clearly distinct parent level */}
       <div
         role="tablist"
-        aria-label="Food preference categories"
+        aria-label={tr('Food preference categories', '饮食偏好分类')}
         className="grid grid-cols-3 p-1 rounded-full bg-white border border-[#EAE2D7] mb-4"
       >
         {tabs.map((tab) => {
@@ -121,7 +131,7 @@ export function PreferenceFilterSection({
                         : 'bg-white border-[#EAE2D7] text-[#332B2B] font-medium hover:border-[#D5C9BC]'
                     }`}
                   >
-                    <span className="truncate">{ft}</span>
+                    <span className="truncate">{labelFoodType(ft)}</span>
                   </button>
                 );
               })}
@@ -133,8 +143,8 @@ export function PreferenceFilterSection({
                 }
               >
                 {limitNotice
-                  ? 'You can choose up to 3 food types.'
-                  : 'Choose up to 3 food types'}
+                  ? tr('You can choose up to 3 food types.', '最多可选择 3 种主食类型。')
+                  : tr('Choose up to 3 food types', '最多可选 3 项')}
               </span>
               <span className="text-[#8C8080] tabular-nums">
                 {foodTypes.length} / 3
@@ -159,7 +169,7 @@ export function PreferenceFilterSection({
                       : 'bg-white border-[#EAE2D7] text-[#332B2B] font-medium hover:border-[#D5C9BC]'
                   }`}
                 >
-                  <span>{taste}</span>
+                  <span>{labelTaste(taste)}</span>
                 </button>
               );
             })}
@@ -182,7 +192,7 @@ export function PreferenceFilterSection({
                       : 'bg-white border-[#EAE2D7] text-[#332B2B] font-medium hover:border-[#D5C9BC]'
                   }`}
                 >
-                  <span className="truncate">{cuisine}</span>
+                  <span className="truncate">{labelCuisine(cuisine)}</span>
                 </button>
               );
             })}
@@ -192,14 +202,14 @@ export function PreferenceFilterSection({
         {activeSummaryParts.length > 0 && (
           <div className="flex items-center justify-between gap-2 pt-1 text-xs text-[#766B6B]">
             <p className="truncate">
-              Selected: {activeSummaryParts.join(' · ')}
+              {tr('Selected', '已选')}: {activeSummaryParts.join(' · ')}
             </p>
             <button
               type="button"
               onClick={onClearPreferences}
               className="text-[#9F696D] hover:text-[#332B2B] font-medium whitespace-nowrap shrink-0 underline-offset-2 hover:underline"
             >
-              Clear all
+              {tr('Clear all', '清空')}
             </button>
           </div>
         )}

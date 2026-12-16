@@ -9,12 +9,14 @@ import {
 import {
   BUDGET_TIERS,
   findMatchingRestaurants,
-  getLocationById,
+  getActiveLocation,
 } from '../data/restaurants';
+import { useLanguage } from '../i18n/LanguageContext';
 import type {
   BudgetTier,
   CuisineStyle,
   FoodType,
+  Restaurant,
   SearchFilters,
   TastePreference,
 } from '../types';
@@ -22,6 +24,7 @@ import { PreferenceFilterSection } from '../components/PreferenceFilterSection';
 
 interface EditFiltersScreenProps {
   filters: SearchFilters;
+  liveRestaurants: Restaurant[];
   isLocating: boolean;
   onBack: () => void;
   onUseCurrentLocation: () => void;
@@ -31,26 +34,29 @@ interface EditFiltersScreenProps {
 
 export function EditFiltersScreen({
   filters,
+  liveRestaurants,
   isLocating,
   onBack,
   onUseCurrentLocation,
   onOpenLocationPicker,
   onApplyFilters,
 }: EditFiltersScreenProps) {
+  const { tr, labelBudget, displayMall } = useLanguage();
   const [draft, setDraft] = useState<SearchFilters>(filters);
 
   useEffect(() => {
     setDraft((prev) => ({
       ...prev,
       locationId: filters.locationId,
+      customLocation: filters.customLocation,
       useCurrentLocation: filters.useCurrentLocation,
     }));
-  }, [filters.locationId, filters.useCurrentLocation]);
+  }, [filters.locationId, filters.customLocation, filters.useCurrentLocation]);
 
-  const selectedLocation = getLocationById(draft.locationId);
+  const selectedLocation = getActiveLocation(draft);
   const draftMatchCount = useMemo(
-    () => findMatchingRestaurants(draft).length,
-    [draft]
+    () => findMatchingRestaurants(draft, liveRestaurants).length,
+    [draft, liveRestaurants]
   );
 
   const toggleFoodType = (ft: FoodType) => {
@@ -87,7 +93,9 @@ export function EditFiltersScreen({
   const selectBudget = (b: BudgetTier) => {
     setDraft((prev) => ({
       ...prev,
-      budget: prev.budget === b ? null : b,
+      budgets: prev.budgets.includes(b)
+        ? prev.budgets.filter((item) => item !== b)
+        : [...prev.budgets, b],
     }));
   };
 
@@ -110,7 +118,7 @@ export function EditFiltersScreen({
           className="inline-flex items-center gap-1 min-h-[44px] -ml-2 px-2 text-sm font-medium text-[#766B6B] hover:text-[#332B2B] transition-colors"
         >
           <ChevronLeft className="w-4 h-4" />
-          Back
+          {tr('Back', '返回')}
         </button>
 
         <button
@@ -121,22 +129,25 @@ export function EditFiltersScreen({
               foodTypes: [],
               cuisines: [],
               tastes: [],
-              budget: null,
+              budgets: [],
             }))
           }
           className="min-h-[44px] px-2 text-xs font-medium text-[#9F696D] hover:text-[#332B2B] transition-colors"
         >
-          Reset filters
+          {tr('Reset filters', '重置条件')}
         </button>
       </div>
 
       {/* Heading */}
       <div className="mb-7">
         <h1 className="text-[26px] font-bold tracking-tight text-[#332B2B] leading-tight">
-          Edit Filters
+          {tr('Edit Filters', '调整筛选条件')}
         </h1>
         <p className="mt-1 text-sm text-[#766B6B]">
-          Adjust your preferences to get better picks.
+          {tr(
+            'Adjust your preferences to get better picks.',
+            '微调偏好，找到更合口味的推荐。'
+          )}
         </p>
       </div>
 
@@ -147,7 +158,7 @@ export function EditFiltersScreen({
             id="edit-section-location"
             className="text-[11px] font-semibold tracking-[0.06em] uppercase text-[#766B6B] mb-3"
           >
-            01 Where do you want to eat?
+            {tr('01 Where do you want to eat?', '01 想在哪里吃？')}
           </h2>
 
           <div className="space-y-2.5">
@@ -163,21 +174,21 @@ export function EditFiltersScreen({
                 <div className="min-w-0">
                   <div className="text-sm font-semibold text-[#332B2B] truncate">
                     {draft.useCurrentLocation
-                      ? 'Use my current location'
+                      ? tr('Use my current location', '使用当前位置')
                       : selectedLocation
-                        ? selectedLocation.name
-                        : 'Use my current location'}
+                        ? displayMall(selectedLocation.name)
+                        : tr('Use my current location', '使用当前位置')}
                   </div>
                   <div className="text-xs text-[#766B6B] truncate">
                     {isLocating
-                      ? 'Checking nearby area…'
+                      ? tr('Checking nearby area…', '正在定位附近商圈…')
                       : selectedLocation
-                        ? `${selectedLocation.name} · ${
+                        ? `${displayMall(selectedLocation.name)} · ${
                             draft.useCurrentLocation
-                              ? 'nearby'
+                              ? tr('nearby', '附近')
                               : selectedLocation.area
                           }`
-                        : 'Tap to detect nearby area'}
+                        : tr('Tap to detect nearby area', '点击获取附近位置')}
                   </div>
                 </div>
               </div>
@@ -195,7 +206,7 @@ export function EditFiltersScreen({
 
             <div className="flex items-center gap-3 px-2 py-0.5">
               <div className="h-px flex-1 bg-[#EAE2D7]" />
-              <span className="text-[11px] text-[#9E9393]">or</span>
+              <span className="text-[11px] text-[#9E9393]">{tr('or', '或')}</span>
               <div className="h-px flex-1 bg-[#EAE2D7]" />
             </div>
 
@@ -211,8 +222,11 @@ export function EditFiltersScreen({
                 />
                 <span className="text-sm text-[#766B6B] truncate">
                   {!draft.useCurrentLocation && selectedLocation
-                    ? `${selectedLocation.name} · ${selectedLocation.address}`
-                    : 'Enter an area, postal code or mall'}
+                    ? `${displayMall(selectedLocation.name)} · ${selectedLocation.address}`
+                    : tr(
+                        'Enter an area, postal code or mall',
+                        '搜索新加坡区域、地铁站、商场或邮编'
+                      )}
                 </span>
               </span>
               <ChevronRight className="w-4 h-4 text-[#9E9393] shrink-0" />
@@ -234,15 +248,20 @@ export function EditFiltersScreen({
 
         {/* 03 WHAT'S YOUR BUDGET? */}
         <section aria-labelledby="edit-section-budget">
-          <h2
-            id="edit-section-budget"
-            className="text-[11px] font-semibold tracking-[0.06em] uppercase text-[#766B6B] mb-3"
-          >
-            03 What’s your budget?
-          </h2>
+          <div className="flex items-baseline justify-between gap-2 mb-3">
+            <h2
+              id="edit-section-budget"
+              className="text-[11px] font-semibold tracking-[0.06em] uppercase text-[#766B6B]"
+            >
+              {tr('03 What’s your budget?', '03 预算大概多少？')}
+            </h2>
+            <span className="text-[11px] text-[#9E9393]">
+              {tr('Pick one or more', '可多选')}
+            </span>
+          </div>
           <div className="grid grid-cols-2 gap-2.5">
             {BUDGET_TIERS.map((tier) => {
-              const selected = draft.budget === tier;
+              const selected = draft.budgets.includes(tier);
               return (
                 <button
                   key={tier}
@@ -255,7 +274,7 @@ export function EditFiltersScreen({
                       : 'bg-white border-[#EAE2D7] text-[#332B2B] font-medium hover:border-[#D5C9BC]'
                   }`}
                 >
-                  <span>{tier}</span>
+                  <span>{labelBudget(tier)}</span>
                 </button>
               );
             })}
@@ -269,10 +288,16 @@ export function EditFiltersScreen({
             onClick={() => onApplyFilters(draft)}
             className="w-full min-h-[54px] px-6 py-3.5 rounded-2xl bg-[#B77F83] hover:bg-[#9F696D] active:scale-[0.99] text-white text-sm font-semibold transition-all duration-150 shadow-[0_2px_10px_rgba(183,127,131,0.2)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#332B2B]"
           >
-            Apply Changes{' '}
-            <span className="font-normal text-white/85 tabular-nums">
-              ({draftMatchCount})
-            </span>
+            {draftMatchCount > 12 ? (
+              tr('Show My Top 3', '查看精选 3 家')
+            ) : (
+              <>
+                {tr('Apply Changes', '应用筛选')}{' '}
+                <span className="font-normal text-white/85 tabular-nums">
+                  ({draftMatchCount})
+                </span>
+              </>
+            )}
           </button>
         </div>
       </div>

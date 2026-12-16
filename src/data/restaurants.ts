@@ -1,6 +1,7 @@
 import { FOOD_PHOTOS } from '../components/FoodPhoto';
 import { MORE_RESTAURANTS } from './moreRestaurants';
 import { MALL_TOP_UP_RESTAURANTS } from './mallTopUpRestaurants';
+import { FOOD_COURT_STALLS } from './foodCourtStalls';
 import type {
   BudgetTier,
   CuisineStyle,
@@ -319,510 +320,13 @@ const BASE_RESTAURANTS: Restaurant[] = [
     ],
   },
   {
-    id: 'ramen-hitoyoshi',
-    name: 'Ramen Hitoyoshi 一吉拉面',
-    shortName: 'Ramen Hitoyoshi',
-    subtitle: 'Japanese tonkotsu ramen',
-    locationId: 'jurong-point',
-    mallName: 'Jurong Point',
-    unit: '#03-56',
-    baseDistanceM: 360,
-    cuisines: ['Japanese'],
-    foodTypes: ['Noodles', 'Soup'],
-    tastes: ['Rich', 'Spicy', 'Mild', 'Light'],
-    budgetTiers: ['S$10–15', 'S$15–20'],
-    startingPrice: 12.9,
-    priceRangeLabel: 'S$12–16',
-    summary: 'Slow-simmered pork bone broth with springy Hakata noodles.',
-    illustration: 'noodles',
-    photoUrl: FOOD_PHOTOS.noodles,
-    hours: 'Daily · 11:30 AM – 9:30 PM',
-    openHour: 11.5,
-    closeHour: 21.5,
-    rating: 4.5,
-    reviewCount: 289,
-    walkNote: 'Level 3, inside the Japanese Food Street.',
-    reviews: [
-      {
-        author: 'Kenji L.',
-        rating: 4.5,
-        note: 'Rich yuzu and garlic broth without feeling overly heavy.',
-        date: '4 days ago',
-      },
-      {
-        author: 'Rachel S.',
-        rating: 5,
-        note: 'Soft-boiled ajitama egg is consistently runny and well-marinated.',
-        date: '2 weeks ago',
-      },
-    ],
-    menuCategories: ['Ramen', 'Sides'],
-    dishes: [
-      {
-        id: 'rh-tonkotsu',
-        name: 'Signature Tonkotsu Ramen',
-        category: 'Ramen',
-        price: 12.9,
-        priceLabel: 'S$12.90',
-        description:
-          'Creamy 12-hour pork bone broth with braised chashu, wood ear fungus, and scallion.',
-        foodTypes: ['Noodles', 'Soup'],
-        tastes: ['Rich', 'Mild'],
-        isPopular: true,
-        isRecommended: true,
-        illustration: 'noodles',
-        photoUrl: FOOD_PHOTOS.noodles,
-      },
-      {
-        id: 'rh-spicy-miso',
-        name: 'Spicy Red Miso Ramen',
-        category: 'Ramen',
-        price: 13.9,
-        priceLabel: 'S$13.90',
-        description:
-          'Aromatic chilli oil and aged red miso folded into velvety tonkotsu broth.',
-        foodTypes: ['Noodles', 'Soup'],
-        tastes: ['Spicy', 'Rich'],
-        isPopular: true,
-        isRecommended: true,
-        illustration: 'noodles',
-        photoUrl: FOOD_PHOTOS.noodles,
-      },
-      {
-        id: 'rh-yuzu-shio',
-        name: 'Yuzu Shio Clear Ramen',
-        category: 'Ramen',
-        price: 13.5,
-        priceLabel: 'S$13.50',
-        description:
-          'Bright citrus-scented clear chicken and kelp broth with tender sliced chicken.',
-        foodTypes: ['Noodles', 'Soup', 'Light Meals'],
-        tastes: ['Light', 'Mild'],
-        isRecommended: true,
-        illustration: 'soup',
-        photoUrl: FOOD_PHOTOS.noodles,
-      },
-      {
-        id: 'rh-gyoza',
-        name: 'Pan-Seared Pork Gyoza (5 pcs)',
-        category: 'Sides',
-        price: 6.2,
-        priceLabel: 'S$6.20',
-        description: 'Crisp-bottomed handmade dumplings served with yuzu soy dip.',
-        foodTypes: ['Light Meals', 'Grilled'],
-        tastes: ['Mild'],
-        isPopular: true,
-        illustration: 'light',
-        photoUrl: FOOD_PHOTOS.noodles,
-      },
-    ],
-  },
-  {
-    id: 'nam-nam-noodle',
-    name: 'Nam Nam Noodle Bar',
-    shortName: 'Nam Nam',
-    subtitle: 'Vietnamese pho & banh mi',
-    locationId: 'jurong-point',
-    mallName: 'Jurong Point',
-    unit: '#B1-42',
-    baseDistanceM: 450,
-    cuisines: ['Vietnamese'],
-    foodTypes: ['Noodles', 'Soup', 'Light Meals', 'Grilled'],
-    tastes: ['Light', 'Mild', 'Spicy'],
-    budgetTiers: ['S$10–15'],
-    startingPrice: 10.5,
-    priceRangeLabel: 'S$10–15',
-    summary: 'Light, herb-forward pho broths and crisp warm baguettes.',
-    illustration: 'light',
-    photoUrl: FOOD_PHOTOS.light,
-    hours: 'Daily · 10:00 AM – 9:30 PM',
-    openHour: 10,
-    closeHour: 21.5,
-    dietaryTags: ['No MSG broth', 'Vegetarian options'],
-    rating: 4.4,
-    reviewCount: 312,
-    walkNote: 'Basement 1, beside the Boon Lay MRT entrance.',
-    reviews: [
-      {
-        author: 'Siti N.',
-        rating: 4.5,
-        note: 'Reliable quick pho with fresh basil and lime on the side.',
-        date: '5 days ago',
-      },
-    ],
-    menuCategories: ['Pho Noodles', 'Banh Mi', 'Fresh Rolls'],
-    dishes: [
-      {
-        id: 'nn-pho-beef',
-        name: 'Pho Australian Beef Slices',
-        category: 'Pho Noodles',
-        price: 11.9,
-        priceLabel: 'S$11.90',
-        description:
-          'Silky flat rice noodles in star-anise beef broth with fresh herbs and bean sprouts.',
-        foodTypes: ['Noodles', 'Soup', 'Light Meals'],
-        tastes: ['Light', 'Mild'],
-        isPopular: true,
-        isRecommended: true,
-        illustration: 'noodles',
-        photoUrl: FOOD_PHOTOS.light,
-      },
-      {
-        id: 'nn-pho-chicken',
-        name: 'Pho Chicken & Fresh Herbs',
-        category: 'Pho Noodles',
-        price: 10.5,
-        priceLabel: 'S$10.50',
-        description:
-          'Clean aromatic chicken broth with shredded chicken breast and Thai basil.',
-        foodTypes: ['Noodles', 'Soup', 'Light Meals'],
-        tastes: ['Light', 'Mild'],
-        isPopular: true,
-        isRecommended: true,
-        illustration: 'soup',
-        photoUrl: FOOD_PHOTOS.light,
-      },
-      {
-        id: 'nn-banh-mi',
-        name: 'Lemongrass Chicken Banh Mi',
-        category: 'Banh Mi',
-        price: 10.2,
-        priceLabel: 'S$10.20',
-        description:
-          'Warm toasted baguette layered with grilled lemongrass chicken and pickled daikon.',
-        foodTypes: ['Light Meals', 'Grilled'],
-        tastes: ['Mild', 'Spicy'],
-        isPopular: true,
-        isRecommended: true,
-        illustration: 'light',
-        photoUrl: FOOD_PHOTOS.light,
-      },
-    ],
-  },
-  {
-    id: 'encik-tan',
-    name: 'Encik Tan',
-    shortName: 'Encik Tan',
-    subtitle: 'Halal local hawker classics',
-    locationId: 'jurong-point',
-    mallName: 'Jurong Point',
-    unit: '#B1-28',
-    baseDistanceM: 260,
-    cuisines: ['Local'],
-    foodTypes: ['Noodles', 'Rice', 'Soup'],
-    tastes: ['Mild', 'Spicy', 'Rich'],
-    budgetTiers: ['Under S$10'],
-    startingPrice: 6.5,
-    priceRangeLabel: 'S$6.50–9.50',
-    summary: 'Everyday Halal local favourites from wanton noodles to curry rice.',
-    illustration: 'noodles',
-    photoUrl: FOOD_PHOTOS.noodles,
-    hours: 'Daily · 8:30 AM – 9:30 PM',
-    openHour: 8.5,
-    closeHour: 21.5,
-    dietaryTags: ['Halal-certified'],
-    rating: 4.3,
-    reviewCount: 520,
-    walkNote: 'Basement 1, main concourse corridor.',
-    reviews: [
-      {
-        author: 'Hafiz R.',
-        rating: 4.5,
-        note: 'Quick, affordable, and always comforting when you want familiar local food.',
-        date: '3 days ago',
-      },
-    ],
-    menuCategories: ['Noodles', 'Rice', 'Soups'],
-    dishes: [
-      {
-        id: 'et-wanton',
-        name: 'Signature Wanton Noodles',
-        category: 'Noodles',
-        price: 6.5,
-        priceLabel: 'S$6.50',
-        description:
-          'Springy egg noodles tossed in savoury soy-shallot dressing with steamed wantons.',
-        foodTypes: ['Noodles'],
-        tastes: ['Mild', 'Spicy'],
-        isPopular: true,
-        isRecommended: true,
-        illustration: 'noodles',
-        photoUrl: FOOD_PHOTOS.noodles,
-      },
-      {
-        id: 'et-laksa',
-        name: 'Rich Coconut Laksa',
-        category: 'Soups',
-        price: 7.2,
-        priceLabel: 'S$7.20',
-        description:
-          'Fragrant coconut curry broth with thick bee hoon, fishcake, taupok, and sambal.',
-        foodTypes: ['Noodles', 'Soup'],
-        tastes: ['Spicy', 'Rich'],
-        isPopular: true,
-        isRecommended: true,
-        illustration: 'soup',
-        photoUrl: FOOD_PHOTOS.noodles,
-      },
-      {
-        id: 'et-curry-rice',
-        name: 'Crispy Chicken Cutlet Curry Rice',
-        category: 'Rice',
-        price: 7.8,
-        priceLabel: 'S$7.80',
-        description:
-          'Golden fried chicken cutlet draped in warm Hainanese-style curry gravy over rice.',
-        foodTypes: ['Rice'],
-        tastes: ['Spicy', 'Rich'],
-        isPopular: true,
-        isRecommended: true,
-        illustration: 'rice',
-        photoUrl: FOOD_PHOTOS.rice,
-        photoCrop: 'right',
-      },
-    ],
-  },
-  {
-    id: 'nakhon-kitchen',
-    name: 'Nakhon Kitchen',
-    shortName: 'Nakhon Kitchen',
-    subtitle: 'Authentic Thai dining',
-    locationId: 'jurong-point',
-    mallName: 'Jurong Point',
-    unit: '#01-31',
-    baseDistanceM: 490,
-    cuisines: ['Thai'],
-    foodTypes: ['Rice', 'Soup', 'Seafood', 'Grilled'],
-    tastes: ['Spicy', 'Rich', 'Light'],
-    budgetTiers: ['S$10–15', 'S$15–20'],
-    startingPrice: 10.9,
-    priceRangeLabel: 'S$10–15',
-    summary: 'Zesty tom yum soups, wok-fried basil rice, and chargrilled meats.',
-    illustration: 'rice',
-    photoUrl: FOOD_PHOTOS.rice,
-    photoCrop: 'right',
-    hours: 'Daily · 11:30 AM – 9:45 PM',
-    openHour: 11.5,
-    closeHour: 21.75,
-    rating: 4.5,
-    reviewCount: 472,
-    walkNote: 'Level 1, facing the outdoor courtyard entrance.',
-    reviews: [
-      {
-        author: 'Cheryl P.',
-        rating: 4.5,
-        note: 'Clear seafood tom yum hits the exact spicy-sour balance.',
-        date: '1 week ago',
-      },
-    ],
-    menuCategories: ['Mains & Rice', 'Soups', 'Grill'],
-    dishes: [
-      {
-        id: 'nk-basil-rice',
-        name: 'Thai Basil Minced Chicken Rice',
-        category: 'Mains & Rice',
-        price: 10.9,
-        priceLabel: 'S$10.90',
-        description:
-          'Wok-seared chicken with holy basil, bird’s eye chilli, and a crisp-edged fried egg.',
-        foodTypes: ['Rice'],
-        tastes: ['Spicy', 'Rich'],
-        isPopular: true,
-        isRecommended: true,
-        illustration: 'rice',
-        photoUrl: FOOD_PHOTOS.rice,
-        photoCrop: 'right',
-      },
-      {
-        id: 'nk-tomyum',
-        name: 'Clear Seafood Tom Yum Soup',
-        category: 'Soups',
-        price: 12.5,
-        priceLabel: 'S$12.50',
-        description:
-          'Aromatic lemongrass and galangal broth loaded with fresh prawns, squid, and mushrooms.',
-        foodTypes: ['Soup', 'Seafood'],
-        tastes: ['Spicy', 'Light'],
-        isPopular: true,
-        isRecommended: true,
-        illustration: 'soup',
-        photoUrl: FOOD_PHOTOS.soup,
-      },
-      {
-        id: 'nk-pork-neck',
-        name: 'Chargrilled Honey Pork Neck',
-        category: 'Grill',
-        price: 13.8,
-        priceLabel: 'S$13.80',
-        description:
-          'Tender flame-grilled pork collar slices served with tangy toasted-rice dipping sauce.',
-        foodTypes: ['Grilled'],
-        tastes: ['Rich', 'Spicy'],
-        isPopular: true,
-        isRecommended: true,
-        illustration: 'grilled',
-        photoUrl: FOOD_PHOTOS.grilled,
-      },
-    ],
-  },
-  {
-    id: 'a-one-claypot',
-    name: 'A-One Claypot House',
-    shortName: 'A-One Claypot',
-    subtitle: 'Traditional claypot porridge & rice',
-    locationId: 'jurong-point',
-    mallName: 'Jurong Point',
-    unit: '#03-84',
-    baseDistanceM: 340,
-    cuisines: ['Chinese', 'Local'],
-    foodTypes: ['Rice', 'Soup', 'Seafood', 'Light Meals'],
-    tastes: ['Mild', 'Light', 'Rich'],
-    budgetTiers: ['S$10–15', 'S$15–20'],
-    startingPrice: 13.8,
-    priceRangeLabel: 'S$14–20',
-    summary: 'Piping-hot claypot porridge, braised rice, and nourishing double-boiled soups.',
-    illustration: 'rice',
-    photoUrl: FOOD_PHOTOS.rice,
-    photoCrop: 'left',
-    hours: 'Daily · 10:30 AM – 9:30 PM',
-    openHour: 10.5,
-    closeHour: 21.5,
-    rating: 4.4,
-    reviewCount: 230,
-    walkNote: 'Level 3, right beside the JP2 dining terrace.',
-    reviews: [
-      {
-        author: 'Daniel K.',
-        rating: 4.5,
-        note: 'Silky dried scallop porridge stays warm all the way to the last spoonful.',
-        date: '6 days ago',
-      },
-    ],
-    menuCategories: ['Claypot Porridge', 'Claypot Rice', 'Soups'],
-    dishes: [
-      {
-        id: 'a1-scallop-porridge',
-        name: 'Dried Scallop & Sliced Fish Porridge',
-        category: 'Claypot Porridge',
-        price: 15.5,
-        priceLabel: 'S$15.50',
-        description:
-          'Velvety slow-simmered claypot congee topped with fresh fish slices and crisp youtiao.',
-        foodTypes: ['Rice', 'Seafood', 'Light Meals'],
-        tastes: ['Mild', 'Light'],
-        isPopular: true,
-        isRecommended: true,
-        illustration: 'rice',
-        photoUrl: FOOD_PHOTOS.rice,
-        photoCrop: 'left',
-      },
-      {
-        id: 'a1-herbal-soup',
-        name: 'Double-Boiled Herbal Chicken Soup',
-        category: 'Soups',
-        price: 16.2,
-        priceLabel: 'S$16.20',
-        description:
-          'Nourishing clear broth gently infused with red dates, wolfberries, and tender chicken.',
-        foodTypes: ['Soup', 'Light Meals'],
-        tastes: ['Light', 'Mild'],
-        isPopular: true,
-        isRecommended: true,
-        illustration: 'soup',
-        photoUrl: FOOD_PHOTOS.soup,
-      },
-      {
-        id: 'a1-claypot-chicken',
-        name: 'Sesame Oil Claypot Chicken Rice',
-        category: 'Claypot Rice',
-        price: 16.8,
-        priceLabel: 'S$16.80',
-        description:
-          'Fragrant aged sesame oil braised chicken with shiitake mushrooms over toasted claypot rice.',
-        foodTypes: ['Rice'],
-        tastes: ['Rich', 'Mild'],
-        isPopular: true,
-        isRecommended: true,
-        illustration: 'rice',
-        photoUrl: FOOD_PHOTOS.rice,
-        photoCrop: 'left',
-      },
-    ],
-  },
-  {
-    id: 'suki-ya-kin',
-    name: 'Suki-Ya Kin Hotpot',
-    shortName: 'Suki-Ya Kin',
-    subtitle: 'Japanese shabu-shabu & sukiyaki',
-    locationId: 'jurong-point',
-    mallName: 'Jurong Point',
-    unit: '#02-34',
-    baseDistanceM: 420,
-    cuisines: ['Japanese'],
-    foodTypes: ['Hotpot', 'Soup'],
-    tastes: ['Mild', 'Rich', 'Spicy'],
-    budgetTiers: ['S$20+'],
-    startingPrice: 24.9,
-    priceRangeLabel: 'S$24.90+',
-    summary: 'Relaxed Japanese hotpot with fresh vegetables and thinly sliced meats.',
-    illustration: 'hotpot',
-    photoUrl: FOOD_PHOTOS.hotpot,
-    hours: 'Daily · 11:30 AM – 10:00 PM',
-    openHour: 11.5,
-    closeHour: 22,
-    rating: 4.5,
-    reviewCount: 365,
-    walkNote: 'Level 2, overlooking Jurong West Central.',
-    reviews: [
-      {
-        author: 'Jie Min',
-        rating: 4.5,
-        note: 'Great vegetable bar and sweet sukiyaki broth for an unhurried dinner.',
-        date: '1 week ago',
-      },
-    ],
-    menuCategories: ['Hotpot Sets', 'Broth Upgrades'],
-    dishes: [
-      {
-        id: 'sy-shabu',
-        name: 'Classic Shabu-Shabu Lunch Set',
-        category: 'Hotpot Sets',
-        price: 24.9,
-        priceLabel: 'S$24.90',
-        description:
-          'Kombu dashi and sukiyaki twin pot with beef, pork, and seasonal market greens.',
-        foodTypes: ['Hotpot', 'Soup'],
-        tastes: ['Mild', 'Rich'],
-        isPopular: true,
-        isRecommended: true,
-        illustration: 'hotpot',
-        photoUrl: FOOD_PHOTOS.hotpot,
-      },
-      {
-        id: 'sy-kimchi',
-        name: 'Kimchi & Soy Milk Twin Hotpot',
-        category: 'Hotpot Sets',
-        price: 26.9,
-        priceLabel: 'S$26.90',
-        description:
-          'Balanced pair of mildly spicy kimchi broth and creamy Japanese soy milk pot.',
-        foodTypes: ['Hotpot', 'Soup'],
-        tastes: ['Spicy', 'Rich'],
-        isPopular: true,
-        isRecommended: true,
-        illustration: 'hotpot',
-        photoUrl: FOOD_PHOTOS.hotpot,
-      },
-    ],
-  },
-  {
     id: 'xiang-xiang-hunan',
     name: 'Xiang Xiang Hunan Cuisine 湘香湖南菜',
     shortName: 'Xiang Xiang',
     subtitle: 'Wok-fired Hunan specialities',
     locationId: 'jurong-point',
     mallName: 'Jurong Point',
-    unit: '#03-42',
+    unit: '#B1-46',
     baseDistanceM: 650,
     cuisines: ['Chinese'],
     foodTypes: ['Rice', 'Grilled', 'Seafood', 'Soup'],
@@ -880,157 +384,6 @@ const BASE_RESTAURANTS: Restaurant[] = [
         isRecommended: true,
         illustration: 'seafood',
         photoUrl: FOOD_PHOTOS.soup,
-      },
-    ],
-  },
-  {
-    id: 'astons-jurong',
-    name: 'Astons Specialities',
-    shortName: 'Astons',
-    subtitle: 'Casual Western grill',
-    locationId: 'jurong-point',
-    mallName: 'Jurong Point',
-    unit: '#03-59',
-    baseDistanceM: 380,
-    cuisines: ['Western'],
-    foodTypes: ['Grilled', 'Seafood'],
-    tastes: ['Mild', 'Rich', 'Spicy'],
-    budgetTiers: ['S$10–15', 'S$15–20'],
-    startingPrice: 12.9,
-    priceRangeLabel: 'S$12–18',
-    summary: 'Reliable chargrilled chicken, prime steaks, and seared fish with two sides.',
-    illustration: 'grilled',
-    photoUrl: FOOD_PHOTOS.grilled,
-    hours: 'Daily · 11:30 AM – 9:45 PM',
-    openHour: 11.5,
-    closeHour: 21.75,
-    dietaryTags: ['No pork, no lard'],
-    rating: 4.4,
-    reviewCount: 640,
-    walkNote: 'Level 3, JP1 atrium corridor.',
-    reviews: [
-      {
-        author: 'Nadia M.',
-        rating: 4.5,
-        note: 'Chargrill chicken with baked potato and coleslaw is unbeatable value.',
-        date: '2 days ago',
-      },
-    ],
-    menuCategories: ['Grilled Chicken', 'Seafood Grill', 'Steaks'],
-    dishes: [
-      {
-        id: 'as-chargrill',
-        name: 'Chargrill Chicken with Two Sides',
-        category: 'Grilled Chicken',
-        price: 12.9,
-        priceLabel: 'S$12.90',
-        description:
-          'Juicy flame-grilled boneless chicken thigh served with roasted potatoes and garden greens.',
-        foodTypes: ['Grilled'],
-        tastes: ['Mild', 'Rich'],
-        isPopular: true,
-        isRecommended: true,
-        illustration: 'grilled',
-        photoUrl: FOOD_PHOTOS.grilled,
-      },
-      {
-        id: 'as-salmon',
-        name: 'Herb-Crusted Grilled Salmon',
-        category: 'Seafood Grill',
-        price: 17.9,
-        priceLabel: 'S$17.90',
-        description:
-          'Pan-seared Norwegian salmon fillet with lemon herb butter and roasted baby potatoes.',
-        foodTypes: ['Seafood', 'Grilled'],
-        tastes: ['Light', 'Mild'],
-        isPopular: true,
-        isRecommended: true,
-        illustration: 'seafood',
-        photoUrl: FOOD_PHOTOS.grilled,
-      },
-    ],
-  },
-  {
-    id: 'prata-wala-jurong',
-    name: 'Prata Wala',
-    shortName: 'Prata Wala',
-    subtitle: 'Halal North & South Indian kitchen',
-    locationId: 'jurong-point',
-    mallName: 'Jurong Point',
-    unit: '#01-71',
-    baseDistanceM: 290,
-    cuisines: ['Indian'],
-    foodTypes: ['Rice', 'Grilled', 'Light Meals'],
-    tastes: ['Spicy', 'Rich', 'Mild'],
-    budgetTiers: ['Under S$10', 'S$10–15'],
-    startingPrice: 7.5,
-    priceRangeLabel: 'S$7.50–13',
-    summary: 'Crisp hand-flipped prata, saffron chicken biryani, and clay-oven tandoori.',
-    illustration: 'rice',
-    photoUrl: FOOD_PHOTOS.rice,
-    photoCrop: 'left',
-    hours: 'Daily · 8:00 AM – 10:00 PM',
-    openHour: 8,
-    closeHour: 22,
-    dietaryTags: ['Halal-certified', 'Vegetarian options'],
-    rating: 4.3,
-    reviewCount: 410,
-    walkNote: 'Level 1, facing the Boon Lay bus interchange.',
-    reviews: [
-      {
-        author: 'Arjun S.',
-        rating: 4.5,
-        note: 'Freshly made garlic naan and rich butter chicken served piping hot.',
-        date: '5 days ago',
-      },
-    ],
-    menuCategories: ['Biryani & Curry', 'Tandoor & Naan', 'Prata'],
-    dishes: [
-      {
-        id: 'pw-biryani',
-        name: 'Hyderabadi Chicken Dum Biryani',
-        category: 'Biryani & Curry',
-        price: 10.9,
-        priceLabel: 'S$10.90',
-        description:
-          'Fragrant basmati rice layered with spiced chicken, masala gravy, and cool cucumber raita.',
-        foodTypes: ['Rice'],
-        tastes: ['Spicy', 'Rich'],
-        isPopular: true,
-        isRecommended: true,
-        illustration: 'rice',
-        photoUrl: FOOD_PHOTOS.rice,
-        photoCrop: 'left',
-      },
-      {
-        id: 'pw-tandoori',
-        name: 'Tandoori Chicken & Garlic Naan Set',
-        category: 'Tandoor & Naan',
-        price: 11.5,
-        priceLabel: 'S$11.50',
-        description:
-          'Yogurt-spiced smoky grilled chicken quarter paired with blistered butter garlic naan.',
-        foodTypes: ['Grilled'],
-        tastes: ['Spicy', 'Mild'],
-        isPopular: true,
-        isRecommended: true,
-        illustration: 'grilled',
-        photoUrl: FOOD_PHOTOS.grilled,
-      },
-      {
-        id: 'pw-prata-curry',
-        name: 'Crispy Egg & Plain Prata Set',
-        category: 'Prata',
-        price: 7.5,
-        priceLabel: 'S$7.50',
-        description:
-          'Two freshly griddled flaky pratas served with slow-simmered fish or dhal curry.',
-        foodTypes: ['Light Meals'],
-        tastes: ['Mild', 'Spicy'],
-        isPopular: true,
-        isRecommended: true,
-        illustration: 'light',
-        photoUrl: FOOD_PHOTOS.light,
       },
     ],
   },
@@ -1105,79 +458,13 @@ const BASE_RESTAURANTS: Restaurant[] = [
     ],
   },
   {
-    id: 'kko-kko-na-ra',
-    name: 'Kko Kko Na Ra Korean Kitchen',
-    shortName: 'Kko Kko Na Ra',
-    subtitle: 'Korean stews & grilled chicken',
-    locationId: 'westgate',
-    mallName: 'Westgate',
-    unit: '#02-28',
-    baseDistanceM: 310,
-    cuisines: ['Korean'],
-    foodTypes: ['Grilled', 'Rice', 'Soup', 'Seafood'],
-    tastes: ['Spicy', 'Rich', 'Mild'],
-    budgetTiers: ['S$10–15', 'S$15–20'],
-    startingPrice: 14.5,
-    priceRangeLabel: 'S$14–18',
-    summary: 'Warm tofu stews, garlic soy grilled chicken, and sizzling rice.',
-    illustration: 'grilled',
-    photoUrl: FOOD_PHOTOS.grilled,
-    hours: 'Daily · 11:30 AM – 9:30 PM',
-    openHour: 11.5,
-    closeHour: 21.5,
-    rating: 4.5,
-    reviewCount: 274,
-    walkNote: 'Level 2, link bridge walkway towards Jurong East MRT.',
-    reviews: [
-      {
-        author: 'Min Joon',
-        rating: 4.5,
-        note: 'Comforting kimchi sundubu stew with crisp banchan refills.',
-        date: '1 week ago',
-      },
-    ],
-    menuCategories: ['Korean Stews', 'Grill', 'Rice Bowls'],
-    dishes: [
-      {
-        id: 'kk-sundubu',
-        name: 'Seafood Sundubu Jjigae',
-        category: 'Korean Stews',
-        price: 14.5,
-        priceLabel: 'S$14.50',
-        description:
-          'Bubbling silken tofu stew with clams, prawns, and poached egg, served with rice.',
-        foodTypes: ['Soup', 'Seafood'],
-        tastes: ['Spicy', 'Rich'],
-        isPopular: true,
-        isRecommended: true,
-        illustration: 'soup',
-        photoUrl: FOOD_PHOTOS.soup,
-      },
-      {
-        id: 'kk-bulgogi',
-        name: 'Chargrilled Soy Garlic Chicken Set',
-        category: 'Grill',
-        price: 16.5,
-        priceLabel: 'S$16.50',
-        description:
-          'Juicy flame-grilled chicken brushed with sweet soy garlic glaze and sesame.',
-        foodTypes: ['Grilled', 'Rice'],
-        tastes: ['Mild', 'Rich'],
-        isPopular: true,
-        isRecommended: true,
-        illustration: 'grilled',
-        photoUrl: FOOD_PHOTOS.grilled,
-      },
-    ],
-  },
-  {
     id: 'toast-box-westgate',
     name: 'Toast Box & Local Kitchen',
     shortName: 'Toast Box',
     subtitle: 'Local noodles & light bites',
     locationId: 'westgate',
     mallName: 'Westgate',
-    unit: '#B1-11',
+    unit: '#02-02',
     baseDistanceM: 180,
     cuisines: ['Local'],
     foodTypes: ['Light Meals', 'Noodles', 'Rice'],
@@ -1243,7 +530,7 @@ const BASE_RESTAURANTS: Restaurant[] = [
     subtitle: 'Taiwanese noodles & steamed dumplings',
     locationId: 'jem',
     mallName: 'JEM',
-    unit: '#02-05',
+    unit: '#02-07',
     baseDistanceM: 200,
     cuisines: ['Chinese'],
     foodTypes: ['Noodles', 'Rice', 'Soup', 'Light Meals'],
@@ -1323,9 +610,9 @@ const BASE_RESTAURANTS: Restaurant[] = [
     name: 'Beauty in The Pot 美滋锅',
     shortName: 'Beauty in The Pot',
     subtitle: 'Nourishing collagen hotpot',
-    locationId: 'jem',
-    mallName: 'JEM',
-    unit: '#05-15',
+    locationId: 'westgate',
+    mallName: 'Westgate',
+    unit: '#03-10',
     baseDistanceM: 280,
     cuisines: ['Chinese'],
     foodTypes: ['Hotpot', 'Soup', 'Seafood'],
@@ -1341,7 +628,7 @@ const BASE_RESTAURANTS: Restaurant[] = [
     closeHour: 23,
     rating: 4.7,
     reviewCount: 612,
-    walkNote: 'Level 5, cinema wing.',
+    walkNote: 'Level 3, Westgate dining wing.',
     reviews: [
       {
         author: 'Melissa K.',
@@ -1384,146 +671,10 @@ const BASE_RESTAURANTS: Restaurant[] = [
       },
     ],
   },
-  {
-    id: 'marche-movenpick-jem',
-    name: 'Marché Mövenpick',
-    shortName: 'Marché',
-    subtitle: 'European grill & market kitchen',
-    locationId: 'jem',
-    mallName: 'JEM',
-    unit: '#01-03',
-    baseDistanceM: 240,
-    cuisines: ['Western'],
-    foodTypes: ['Grilled', 'Light Meals', 'Soup'],
-    tastes: ['Rich', 'Mild', 'Light'],
-    budgetTiers: ['S$20+'],
-    startingPrice: 21.5,
-    priceRangeLabel: 'S$21–30',
-    summary: 'Fresh Swiss rösti, herb-roasted meats, and seasonal market salads.',
-    illustration: 'grilled',
-    photoUrl: FOOD_PHOTOS.grilled,
-    hours: 'Daily · 11:00 AM – 10:00 PM',
-    openHour: 11,
-    closeHour: 22,
-    dietaryTags: ['Vegetarian options'],
-    rating: 4.5,
-    reviewCount: 430,
-    walkNote: 'Level 1, main street-facing entrance.',
-    reviews: [
-      {
-        author: 'Lucas H.',
-        rating: 4.5,
-        note: 'Crisp Swiss rösti with grilled chicken sausage is a weekend staple.',
-        date: '6 days ago',
-      },
-    ],
-    menuCategories: ['Grill & Rösti', 'Soups & Salads'],
-    dishes: [
-      {
-        id: 'mm-rosti-grill',
-        name: 'Swiss Rösti & Herb-Grilled Chicken',
-        category: 'Grill & Rösti',
-        price: 21.5,
-        priceLabel: 'S$21.50',
-        description:
-          'Golden pan-griddled potato rösti served with rosemary grilled chicken and sour cream.',
-        foodTypes: ['Grilled'],
-        tastes: ['Rich', 'Mild'],
-        isPopular: true,
-        isRecommended: true,
-        illustration: 'grilled',
-        photoUrl: FOOD_PHOTOS.grilled,
-      },
-      {
-        id: 'mm-mushroom',
-        name: 'Wild Forest Mushroom Soup & Sourdough',
-        category: 'Soups & Salads',
-        price: 16.9,
-        priceLabel: 'S$16.90',
-        description:
-          'Creamy roasted mushroom bisque accompanied by warm artisan sourdough slices.',
-        foodTypes: ['Soup', 'Light Meals'],
-        tastes: ['Rich', 'Mild'],
-        isPopular: true,
-        isRecommended: true,
-        illustration: 'soup',
-        photoUrl: FOOD_PHOTOS.soup,
-      },
-    ],
-  },
 
   // =========================================================================
   // CENTRAL — BUGIS JUNCTION, ION ORCHARD & PLAZA SINGAPURA
   // =========================================================================
-  {
-    id: 'sama-sama-bugis',
-    name: 'Sama Sama Tandoor & Biryani',
-    shortName: 'Sama Sama',
-    subtitle: 'Fragrant Indian biryani & tandoor',
-    locationId: 'bugis-junction',
-    mallName: 'Bugis Junction',
-    unit: '#B1-14',
-    baseDistanceM: 190,
-    cuisines: ['Indian'],
-    foodTypes: ['Rice', 'Grilled'],
-    tastes: ['Spicy', 'Rich', 'Mild'],
-    budgetTiers: ['S$10–15'],
-    startingPrice: 11.5,
-    priceRangeLabel: 'S$11–15',
-    summary: 'Slow-steamed basmati dum biryani and smoky clay-oven kebabs.',
-    illustration: 'rice',
-    photoUrl: FOOD_PHOTOS.rice,
-    photoCrop: 'left',
-    hours: 'Daily · 11:00 AM – 9:30 PM',
-    openHour: 11,
-    closeHour: 21.5,
-    dietaryTags: ['Halal-certified', 'Vegetarian options'],
-    rating: 4.6,
-    reviewCount: 315,
-    walkNote: 'Basement 1, near the fountain escalator.',
-    reviews: [
-      {
-        author: 'Priya N.',
-        rating: 5,
-        note: 'Fluffy saffron rice with balanced warmth and cool cucumber raita.',
-        date: '3 days ago',
-      },
-    ],
-    menuCategories: ['Dum Biryani', 'Tandoor Grill'],
-    dishes: [
-      {
-        id: 'ss-biryani',
-        name: 'Chicken Dum Biryani Set',
-        category: 'Dum Biryani',
-        price: 11.5,
-        priceLabel: 'S$11.50',
-        description:
-          'Aromatic long-grain basmati rice layered with spiced chicken, mint raita, and dalcha.',
-        foodTypes: ['Rice'],
-        tastes: ['Spicy', 'Rich'],
-        isPopular: true,
-        isRecommended: true,
-        illustration: 'rice',
-        photoUrl: FOOD_PHOTOS.rice,
-        photoCrop: 'left',
-      },
-      {
-        id: 'ss-tikka',
-        name: 'Tandoori Chicken Tikka Platter',
-        category: 'Tandoor Grill',
-        price: 13.8,
-        priceLabel: 'S$13.80',
-        description:
-          'Yogurt-marinated chicken charred in a clay oven with warm garlic naan.',
-        foodTypes: ['Grilled'],
-        tastes: ['Spicy', 'Mild'],
-        isPopular: true,
-        isRecommended: true,
-        illustration: 'grilled',
-        photoUrl: FOOD_PHOTOS.grilled,
-      },
-    ],
-  },
   {
     id: 'ma-maison-bugis',
     name: 'Ma Maison Kitchen',
@@ -1592,146 +743,13 @@ const BASE_RESTAURANTS: Restaurant[] = [
     ],
   },
   {
-    id: 'hanjip-korean-bugis',
-    name: 'O.BBa Jjajang & Stew',
-    shortName: 'O.BBa',
-    subtitle: 'Korean noodles & warm stews',
-    locationId: 'bugis-junction',
-    mallName: 'Bugis Junction',
-    unit: '#01-54',
-    baseDistanceM: 220,
-    cuisines: ['Korean'],
-    foodTypes: ['Noodles', 'Soup', 'Rice'],
-    tastes: ['Rich', 'Spicy', 'Mild'],
-    budgetTiers: ['S$10–15', 'S$15–20'],
-    startingPrice: 13.5,
-    priceRangeLabel: 'S$13–18',
-    summary: 'Hand-pulled black bean noodles, seafood jjamppong, and kimchi stew.',
-    illustration: 'noodles',
-    photoUrl: FOOD_PHOTOS.noodles,
-    hours: 'Daily · 11:30 AM – 10:00 PM',
-    openHour: 11.5,
-    closeHour: 22,
-    rating: 4.6,
-    reviewCount: 528,
-    walkNote: 'Level 1, Hylam Street side entrance.',
-    reviews: [
-      {
-        author: 'Joon H.',
-        rating: 5,
-        note: 'Chewy noodles and generous mussels in the smoky jjamppong broth.',
-        date: '3 days ago',
-      },
-    ],
-    menuCategories: ['Noodles', 'Stews & Rice'],
-    dishes: [
-      {
-        id: 'ob-jjamppong',
-        name: 'Smoky Seafood Jjamppong',
-        category: 'Noodles',
-        price: 15.5,
-        priceLabel: 'S$15.50',
-        description:
-          'Wok-charred spicy seafood noodle soup brimming with squid, prawns, and cabbage.',
-        foodTypes: ['Noodles', 'Soup', 'Seafood'],
-        tastes: ['Spicy', 'Rich'],
-        isPopular: true,
-        isRecommended: true,
-        illustration: 'noodles',
-        photoUrl: FOOD_PHOTOS.noodles,
-      },
-      {
-        id: 'ob-jjajang',
-        name: 'Classic Black Bean Jjajangmyeon',
-        category: 'Noodles',
-        price: 13.5,
-        priceLabel: 'S$13.50',
-        description:
-          'Chewy wheat noodles coated in glossy caramelized chunjang sauce and crisp cucumber.',
-        foodTypes: ['Noodles'],
-        tastes: ['Mild', 'Rich'],
-        isPopular: true,
-        isRecommended: true,
-        illustration: 'noodles',
-        photoUrl: FOOD_PHOTOS.noodles,
-      },
-    ],
-  },
-  {
-    id: 'ya-kun-bugis',
-    name: 'Bugis Fish Soup & Local Bowl',
-    shortName: 'Bugis Fish Soup',
-    subtitle: 'Local hawker fish soup & bee hoon',
-    locationId: 'bugis-junction',
-    mallName: 'Bugis Junction',
-    unit: '#B1-06',
-    baseDistanceM: 170,
-    cuisines: ['Local'],
-    foodTypes: ['Soup', 'Noodles', 'Seafood', 'Light Meals'],
-    tastes: ['Light', 'Mild'],
-    budgetTiers: ['Under S$10'],
-    startingPrice: 7.5,
-    priceRangeLabel: 'S$7.50–9.80',
-    summary: 'Fresh sliced mackerel fish soup and light bee hoon bowls under S$10.',
-    illustration: 'soup',
-    photoUrl: FOOD_PHOTOS.soup,
-    hours: 'Daily · 10:00 AM – 9:00 PM',
-    openHour: 10,
-    closeHour: 21,
-    dietaryTags: ['No pork, no lard'],
-    rating: 4.5,
-    reviewCount: 280,
-    walkNote: 'Basement 1, food hall beside Bugis MRT exit.',
-    reviews: [
-      {
-        author: 'Pei Shan',
-        rating: 4.5,
-        note: 'Clean light broth with generous greens — my go-to weekday lunch.',
-        date: '4 days ago',
-      },
-    ],
-    menuCategories: ['Fish Soup', 'Noodle Bowls'],
-    dishes: [
-      {
-        id: 'bf-sliced',
-        name: 'Clear Sliced Fish Bee Hoon',
-        category: 'Noodle Bowls',
-        price: 7.5,
-        priceLabel: 'S$7.50',
-        description:
-          'Tender sliced fish and thick bee hoon in a light sweet broth with lettuce and tomato.',
-        foodTypes: ['Soup', 'Noodles', 'Seafood', 'Light Meals'],
-        tastes: ['Light', 'Mild'],
-        isPopular: true,
-        isRecommended: true,
-        illustration: 'soup',
-        photoUrl: FOOD_PHOTOS.soup,
-      },
-      {
-        id: 'bf-tofu',
-        name: 'Fish & Silken Tofu Soup with Rice',
-        category: 'Fish Soup',
-        price: 8.2,
-        priceLabel: 'S$8.20',
-        description:
-          'Fresh fish slices simmered with soft tofu cubes and Chinese cabbage.',
-        foodTypes: ['Soup', 'Seafood', 'Light Meals'],
-        tastes: ['Light', 'Mild'],
-        isPopular: true,
-        isRecommended: true,
-        illustration: 'soup',
-        photoUrl: FOOD_PHOTOS.soup,
-      },
-    ],
-  },
-  {
     id: 'so-pho-orchard',
     name: 'So Pho',
     shortName: 'So Pho',
     subtitle: 'Halal Vietnamese noodles & fresh rolls',
     locationId: 'ion-orchard',
     mallName: 'ION Orchard',
-    unit: '#B3-19',
+    unit: '#B4-03',
     baseDistanceM: 210,
     cuisines: ['Vietnamese'],
     foodTypes: ['Noodles', 'Soup', 'Light Meals', 'Rice'],
@@ -1798,7 +816,7 @@ const BASE_RESTAURANTS: Restaurant[] = [
     subtitle: 'Peranakan & heritage Singaporean',
     locationId: 'ion-orchard',
     mallName: 'ION Orchard',
-    unit: '#03-22',
+    unit: '#04-12',
     baseDistanceM: 280,
     cuisines: ['Local'],
     foodTypes: ['Rice', 'Noodles', 'Grilled', 'Seafood'],
@@ -1926,278 +944,10 @@ const BASE_RESTAURANTS: Restaurant[] = [
       },
     ],
   },
-  {
-    id: 'nana-thai-plaza',
-    name: 'Nana Original Thai Food',
-    shortName: 'Nana Thai',
-    subtitle: 'Street-style Thai noodles & rice',
-    locationId: 'plaza-singapura',
-    mallName: 'Plaza Singapura',
-    unit: '#B2-24',
-    baseDistanceM: 210,
-    cuisines: ['Thai'],
-    foodTypes: ['Noodles', 'Rice', 'Soup', 'Grilled'],
-    tastes: ['Spicy', 'Mild', 'Light'],
-    budgetTiers: ['Under S$10', 'S$10–15'],
-    startingPrice: 9.5,
-    priceRangeLabel: 'S$9.50–14',
-    summary: 'Punchy boat noodles, pad thai, and smoky grilled chicken skewers.',
-    illustration: 'rice',
-    photoUrl: FOOD_PHOTOS.rice,
-    photoCrop: 'right',
-    hours: 'Daily · 11:00 AM – 9:30 PM',
-    openHour: 11,
-    closeHour: 21.5,
-    rating: 4.5,
-    reviewCount: 345,
-    walkNote: 'Basement 2, direct Dhoby Ghaut MRT link.',
-    reviews: [
-      {
-        author: 'Farah A.',
-        rating: 4.5,
-        note: 'Authentic basil minced chicken and refreshing green papaya salad.',
-        date: '5 days ago',
-      },
-    ],
-    menuCategories: ['Rice & Noodles', 'Soups & Grill'],
-    dishes: [
-      {
-        id: 'nt-padthai',
-        name: 'Tamarind Prawn Pad Thai',
-        category: 'Rice & Noodles',
-        price: 10.8,
-        priceLabel: 'S$10.80',
-        description:
-          'Wok-fried rice noodles glazed in sweet-tangy tamarind sauce with crushed peanuts and lime.',
-        foodTypes: ['Noodles', 'Seafood'],
-        tastes: ['Mild', 'Spicy'],
-        isPopular: true,
-        isRecommended: true,
-        illustration: 'noodles',
-        photoUrl: FOOD_PHOTOS.light,
-      },
-      {
-        id: 'nt-basil',
-        name: 'Pad Kra Pao Chicken Rice',
-        category: 'Rice & Noodles',
-        price: 9.5,
-        priceLabel: 'S$9.50',
-        description:
-          'Fragrant stir-fried chicken with holy basil, garlic, chilli, and a runny crispy egg.',
-        foodTypes: ['Rice'],
-        tastes: ['Spicy', 'Rich'],
-        isPopular: true,
-        isRecommended: true,
-        illustration: 'rice',
-        photoUrl: FOOD_PHOTOS.rice,
-        photoCrop: 'right',
-      },
-    ],
-  },
 
   // =========================================================================
   // EAST — TAMPINES MALL & JEWEL CHANGI
   // =========================================================================
-  {
-    id: 'collins-tampines',
-    name: 'Collin’s Grille',
-    shortName: 'Collin’s Grille',
-    subtitle: 'Wood-fired Western grill',
-    locationId: 'tampines-mall',
-    mallName: 'Tampines Mall',
-    unit: '#01-21',
-    baseDistanceM: 230,
-    cuisines: ['Western'],
-    foodTypes: ['Grilled', 'Seafood', 'Soup'],
-    tastes: ['Rich', 'Mild', 'Light'],
-    budgetTiers: ['S$15–20'],
-    startingPrice: 16.5,
-    priceRangeLabel: 'S$16–20',
-    summary: 'Generous grilled chops, pan-seared salmon, and warm clam chowder.',
-    illustration: 'grilled',
-    photoUrl: FOOD_PHOTOS.grilled,
-    hours: 'Daily · 11:00 AM – 10:00 PM',
-    openHour: 11,
-    closeHour: 22,
-    rating: 4.5,
-    reviewCount: 540,
-    walkNote: 'Level 1, facing Tampines Central promenade.',
-    reviews: [
-      {
-        author: 'Jason W.',
-        rating: 4.5,
-        note: 'Consistently juicy grilled chicken chop with roasted corn and aglio olio.',
-        date: '5 days ago',
-      },
-    ],
-    menuCategories: ['Wood-Fired Grill', 'Seafood', 'Soups'],
-    dishes: [
-      {
-        id: 'cg-chicken',
-        name: 'Signature Grilled Chicken Chop',
-        category: 'Wood-Fired Grill',
-        price: 16.5,
-        priceLabel: 'S$16.50',
-        description:
-          'Chargrilled boneless chicken leg served with roasted baby potatoes and black pepper jus.',
-        foodTypes: ['Grilled'],
-        tastes: ['Rich', 'Mild'],
-        isPopular: true,
-        isRecommended: true,
-        illustration: 'grilled',
-        photoUrl: FOOD_PHOTOS.grilled,
-      },
-      {
-        id: 'cg-salmon',
-        name: 'Pan-Seared Atlantic Salmon',
-        category: 'Seafood',
-        price: 19.5,
-        priceLabel: 'S$19.50',
-        description:
-          'Crisp-skin salmon fillet over herb mash with lemon butter emulsion.',
-        foodTypes: ['Seafood', 'Grilled'],
-        tastes: ['Light', 'Mild'],
-        isPopular: true,
-        isRecommended: true,
-        illustration: 'seafood',
-        photoUrl: FOOD_PHOTOS.grilled,
-      },
-    ],
-  },
-  {
-    id: 'seoul-yummy-tampines',
-    name: 'Seoul Yummy',
-    shortName: 'Seoul Yummy',
-    subtitle: 'Korean army stew & stone-pot rice',
-    locationId: 'tampines-mall',
-    mallName: 'Tampines Mall',
-    unit: '#04-12',
-    baseDistanceM: 290,
-    cuisines: ['Korean'],
-    foodTypes: ['Hotpot', 'Soup', 'Rice', 'Noodles'],
-    tastes: ['Spicy', 'Rich', 'Mild'],
-    budgetTiers: ['S$10–15', 'S$15–20'],
-    startingPrice: 13.9,
-    priceRangeLabel: 'S$13–19',
-    summary: 'Warm Korean budae jjigae, sizzling bibimbap, and comforting ginseng soup.',
-    illustration: 'hotpot',
-    photoUrl: FOOD_PHOTOS.hotpot,
-    hours: 'Daily · 11:30 AM – 9:45 PM',
-    openHour: 11.5,
-    closeHour: 21.75,
-    rating: 4.4,
-    reviewCount: 318,
-    walkNote: 'Level 4, dining terrace.',
-    reviews: [
-      {
-        author: 'Sora K.',
-        rating: 4.5,
-        note: 'Great individual army stew pots with chewy ramyeon noodles.',
-        date: '6 days ago',
-      },
-    ],
-    menuCategories: ['Army Stews & Hotpot', 'Rice Bowls'],
-    dishes: [
-      {
-        id: 'sy-budae',
-        name: 'Individual Army Stew Hotpot',
-        category: 'Army Stews & Hotpot',
-        price: 15.9,
-        priceLabel: 'S$15.90',
-        description:
-          'Bubbling kimchi stew with ramyeon noodles, rice cakes, tofu, and tender sliced beef.',
-        foodTypes: ['Hotpot', 'Soup', 'Noodles'],
-        tastes: ['Spicy', 'Rich'],
-        isPopular: true,
-        isRecommended: true,
-        illustration: 'hotpot',
-        photoUrl: FOOD_PHOTOS.hotpot,
-      },
-      {
-        id: 'sy-bibimbap',
-        name: 'Sizzling Dolsat Chicken Bibimbap',
-        category: 'Rice Bowls',
-        price: 13.9,
-        priceLabel: 'S$13.90',
-        description:
-          'Crisp stone-pot rice crowned with marinated chicken, seasoned spinach, and fried egg.',
-        foodTypes: ['Rice'],
-        tastes: ['Mild', 'Spicy'],
-        isPopular: true,
-        isRecommended: true,
-        illustration: 'rice',
-        photoUrl: FOOD_PHOTOS.rice,
-        photoCrop: 'left',
-      },
-    ],
-  },
-  {
-    id: 'swensens-local-tampines',
-    name: 'Fish & Soup Co. 鲜鱼汤',
-    shortName: 'Fish & Soup Co.',
-    subtitle: 'Local sliced fish soup & porridge',
-    locationId: 'tampines-mall',
-    mallName: 'Tampines Mall',
-    unit: '#B1-18',
-    baseDistanceM: 180,
-    cuisines: ['Local', 'Chinese'],
-    foodTypes: ['Soup', 'Seafood', 'Light Meals', 'Noodles'],
-    tastes: ['Light', 'Mild'],
-    budgetTiers: ['Under S$10', 'S$10–15'],
-    startingPrice: 8.9,
-    priceRangeLabel: 'S$8.90–12',
-    summary: 'Light herbal batang fish soup and silky Teochew seafood porridge.',
-    illustration: 'soup',
-    photoUrl: FOOD_PHOTOS.soup,
-    hours: 'Daily · 10:00 AM – 9:30 PM',
-    openHour: 10,
-    closeHour: 21.5,
-    dietaryTags: ['No pork, no lard'],
-    rating: 4.5,
-    reviewCount: 242,
-    walkNote: 'Basement 1, beside the supermarket escalator.',
-    reviews: [
-      {
-        author: 'Hui Min',
-        rating: 4.5,
-        note: 'Fresh thick slices and light comforting soup under S$10.',
-        date: '3 days ago',
-      },
-    ],
-    menuCategories: ['Fish Soup', 'Porridge'],
-    dishes: [
-      {
-        id: 'fsc-batang',
-        name: 'Fresh Batang Fish Soup',
-        category: 'Fish Soup',
-        price: 8.9,
-        priceLabel: 'S$8.90',
-        description:
-          'Clear aromatic fish bone broth with thick batang fillets, tofu, and choy sum.',
-        foodTypes: ['Soup', 'Seafood', 'Light Meals'],
-        tastes: ['Light', 'Mild'],
-        isPopular: true,
-        isRecommended: true,
-        illustration: 'soup',
-        photoUrl: FOOD_PHOTOS.soup,
-      },
-      {
-        id: 'fsc-beehoon',
-        name: 'Milky XO Fish Bee Hoon',
-        category: 'Fish Soup',
-        price: 10.5,
-        priceLabel: 'S$10.50',
-        description:
-          'Thick bee hoon simmered in rich evaporated-milk fish broth with a hint of Shaoxing wine.',
-        foodTypes: ['Noodles', 'Soup', 'Seafood'],
-        tastes: ['Rich', 'Mild'],
-        isPopular: true,
-        isRecommended: true,
-        illustration: 'soup',
-        photoUrl: FOOD_PHOTOS.soup,
-      },
-    ],
-  },
   {
     id: 'kam-roast-jewel',
     name: 'Kam’s Roast 甘牌烧味',
@@ -2205,7 +955,7 @@ const BASE_RESTAURANTS: Restaurant[] = [
     subtitle: 'Hong Kong roast meats & noodles',
     locationId: 'jewel-changi',
     mallName: 'Jewel Changi Airport',
-    unit: '#02-210',
+    unit: '#B2-200',
     baseDistanceM: 220,
     cuisines: ['Chinese'],
     foodTypes: ['Rice', 'Noodles', 'Grilled'],
@@ -2273,7 +1023,7 @@ const BASE_RESTAURANTS: Restaurant[] = [
     subtitle: 'Artisanal truffle shoyu ramen',
     locationId: 'jewel-changi',
     mallName: 'Jewel Changi Airport',
-    unit: '#02-242',
+    unit: '#03-218',
     baseDistanceM: 250,
     cuisines: ['Japanese'],
     foodTypes: ['Noodles', 'Soup', 'Light Meals'],
@@ -2343,7 +1093,7 @@ const BASE_RESTAURANTS: Restaurant[] = [
     subtitle: 'Chinese-Japanese prawn broth ramen',
     locationId: 'vivocity',
     mallName: 'VivoCity',
-    unit: '#B2-29',
+    unit: '#B2-25',
     baseDistanceM: 240,
     cuisines: ['Chinese', 'Japanese'],
     foodTypes: ['Noodles', 'Soup', 'Seafood'],
@@ -2402,216 +1152,19 @@ const BASE_RESTAURANTS: Restaurant[] = [
       },
     ],
   },
-  {
-    id: 'dancing-crab-vivo',
-    name: 'Fish & Co. Waterfront',
-    shortName: 'Fish & Co.',
-    subtitle: 'Coastal grilled seafood & platters',
-    locationId: 'vivocity',
-    mallName: 'VivoCity',
-    unit: '#02-116',
-    baseDistanceM: 310,
-    cuisines: ['Western'],
-    foodTypes: ['Seafood', 'Grilled', 'Rice'],
-    tastes: ['Mild', 'Rich', 'Light'],
-    budgetTiers: ['S$15–20', 'S$20+'],
-    startingPrice: 17.5,
-    priceRangeLabel: 'S$17–26',
-    summary: 'Seared salmon, grilled white fish, and garlic butter prawns overlooking Sentosa.',
-    illustration: 'seafood',
-    photoUrl: FOOD_PHOTOS.grilled,
-    hours: 'Daily · 11:30 AM – 10:00 PM',
-    openHour: 11.5,
-    closeHour: 22,
-    dietaryTags: ['Halal-certified'],
-    rating: 4.4,
-    reviewCount: 410,
-    walkNote: 'Level 2, facing the waterfront boardwalk.',
-    reviews: [
-      {
-        author: 'Aisha Z.',
-        rating: 4.5,
-        note: 'Lovely harbour view and fresh grilled peri-peri salmon.',
-        date: '1 week ago',
-      },
-    ],
-    menuCategories: ['Grilled Seafood', 'Rice Platters'],
-    dishes: [
-      {
-        id: 'fc-salmon',
-        name: 'Grilled Mediterranean Salmon',
-        category: 'Grilled Seafood',
-        price: 20.5,
-        priceLabel: 'S$20.50',
-        description:
-          'Chargrilled salmon fillet brushed with lemon herb olive oil, served with paella rice.',
-        foodTypes: ['Seafood', 'Grilled', 'Rice'],
-        tastes: ['Light', 'Mild'],
-        isPopular: true,
-        isRecommended: true,
-        illustration: 'seafood',
-        photoUrl: FOOD_PHOTOS.grilled,
-      },
-      {
-        id: 'fc-peri-fish',
-        name: 'Peri-Peri Grilled White Fish',
-        category: 'Grilled Seafood',
-        price: 17.5,
-        priceLabel: 'S$17.50',
-        description:
-          'Flaky white fish fillet seared with mild smoky peri-peri glaze and roasted vegetables.',
-        foodTypes: ['Seafood', 'Grilled'],
-        tastes: ['Spicy', 'Mild'],
-        isPopular: true,
-        isRecommended: true,
-        illustration: 'grilled',
-        photoUrl: FOOD_PHOTOS.grilled,
-      },
-    ],
-  },
-  {
-    id: 'tiong-bahru-hainanese',
-    name: 'Tiong Bahru Hainanese Chicken Rice',
-    shortName: 'Tiong Bahru Chicken Rice',
-    subtitle: 'Heritage poached & roasted chicken rice',
-    locationId: 'tiong-bahru-plaza',
-    mallName: 'Tiong Bahru Plaza',
-    unit: '#B1-130',
-    baseDistanceM: 180,
-    cuisines: ['Local'],
-    foodTypes: ['Rice', 'Soup', 'Light Meals'],
-    tastes: ['Mild', 'Light', 'Spicy'],
-    budgetTiers: ['Under S$10'],
-    startingPrice: 6.8,
-    priceRangeLabel: 'S$6.80–9.50',
-    summary: 'Silky poached chicken, aromatic pandan-ginger rice, and house garlic chilli.',
-    illustration: 'rice',
-    photoUrl: FOOD_PHOTOS.rice,
-    photoCrop: 'right',
-    hours: 'Daily · 10:00 AM – 9:00 PM',
-    openHour: 10,
-    closeHour: 21,
-    rating: 4.7,
-    reviewCount: 620,
-    walkNote: 'Basement 1, right beside Tiong Bahru MRT gantry.',
-    reviews: [
-      {
-        author: 'Terence W.',
-        rating: 5,
-        note: 'Fragrant loose grains of rice and tender poached chicken with tangy ginger dip.',
-        date: '2 days ago',
-      },
-    ],
-    menuCategories: ['Chicken Rice Sets', 'Soups'],
-    dishes: [
-      {
-        id: 'tbcr-poached',
-        name: 'Signature Poached Chicken Rice Set',
-        category: 'Chicken Rice Sets',
-        price: 6.8,
-        priceLabel: 'S$6.80',
-        description:
-          'Silky boneless poached chicken served with pandan-scented chicken rice, soup, and garlic chilli.',
-        foodTypes: ['Rice', 'Light Meals'],
-        tastes: ['Mild', 'Light'],
-        isPopular: true,
-        isRecommended: true,
-        illustration: 'rice',
-        photoUrl: FOOD_PHOTOS.rice,
-        photoCrop: 'right',
-      },
-      {
-        id: 'tbcr-roasted',
-        name: 'Golden Roasted Chicken Rice & Kai Lan',
-        category: 'Chicken Rice Sets',
-        price: 8.5,
-        priceLabel: 'S$8.50',
-        description:
-          'Crisp-skinned roasted chicken paired with blanched oyster-sauce greens and clear broth.',
-        foodTypes: ['Rice'],
-        tastes: ['Mild', 'Rich'],
-        isPopular: true,
-        isRecommended: true,
-        illustration: 'rice',
-        photoUrl: FOOD_PHOTOS.rice,
-        photoCrop: 'left',
-      },
-    ],
-  },
-  {
-    id: 'mrs-pho-tiong-bahru',
-    name: 'Mrs Pho House',
-    shortName: 'Mrs Pho',
-    subtitle: 'Home-style Vietnamese pho & rolls',
-    locationId: 'tiong-bahru-plaza',
-    mallName: 'Tiong Bahru Plaza',
-    unit: '#01-106',
-    baseDistanceM: 220,
-    cuisines: ['Vietnamese'],
-    foodTypes: ['Noodles', 'Soup', 'Light Meals', 'Grilled'],
-    tastes: ['Light', 'Mild', 'Spicy'],
-    budgetTiers: ['S$10–15'],
-    startingPrice: 11.5,
-    priceRangeLabel: 'S$11–15',
-    summary: 'Slow-simmered Saigon beef pho, fresh prawn rolls, and grilled lemongrass vermicelli.',
-    illustration: 'light',
-    photoUrl: FOOD_PHOTOS.light,
-    hours: 'Daily · 11:00 AM – 9:30 PM',
-    openHour: 11,
-    closeHour: 21.5,
-    rating: 4.6,
-    reviewCount: 388,
-    walkNote: 'Level 1, main street entrance facing Tiong Bahru Road.',
-    reviews: [
-      {
-        author: 'Linnea P.',
-        rating: 5,
-        note: 'Bright fresh herbs and deeply aromatic beef broth without being oily.',
-        date: '3 days ago',
-      },
-    ],
-    menuCategories: ['Saigon Pho', 'Rolls & Light Plates'],
-    dishes: [
-      {
-        id: 'mp-pho',
-        name: 'Mama’s Special Beef Pho',
-        category: 'Saigon Pho',
-        price: 12.9,
-        priceLabel: 'S$12.90',
-        description:
-          '12-hour cinnamon and star-anise beef broth with tender slices, brisket, and Thai basil.',
-        foodTypes: ['Noodles', 'Soup', 'Light Meals'],
-        tastes: ['Light', 'Mild'],
-        isPopular: true,
-        isRecommended: true,
-        illustration: 'noodles',
-        photoUrl: FOOD_PHOTOS.light,
-      },
-      {
-        id: 'mp-rolls',
-        name: 'Fresh Prawn & Herb Summer Rolls',
-        category: 'Rolls & Light Plates',
-        price: 11.5,
-        priceLabel: 'S$11.50',
-        description:
-          'Delicate rice-paper rolls packed with sweet prawns, mint, and roasted peanut dip.',
-        foodTypes: ['Light Meals', 'Seafood'],
-        tastes: ['Light', 'Mild'],
-        isPopular: true,
-        isRecommended: true,
-        illustration: 'light',
-        photoUrl: FOOD_PHOTOS.light,
-      },
-    ],
-  },
 ];
 
 const ALL_PHOTO_KEYS = [
   'soup',
   'noodles',
+  'chilliPanMee',
+  'ramen',
   'rice',
+  'friedRice',
+  'wokBox',
   'hotpot',
   'grilled',
+  'burger',
   'light',
   'dimsum',
   'roastDuck',
@@ -2624,45 +1177,63 @@ const ALL_PHOTO_KEYS = [
 type PhotoKey = (typeof ALL_PHOTO_KEYS)[number];
 
 function getPreferredPhotoKeys(r: Restaurant): PhotoKey[] {
-  const hay = `${r.id} ${r.name} ${r.subtitle}`.toLowerCase();
+  const hay = `${r.name} ${r.subtitle}`.toLowerCase();
   const keys: PhotoKey[] = [];
 
-  if (/pho|nam-nam|vietnamese|plain-vanilla|toast-box|ya-kun/.test(hay)) {
-    keys.push('light', 'soup', 'dimsum');
-  } else if (/sushi|sushiro|itacho|ichiban/.test(hay)) {
-    keys.push('sushi', 'noodles', 'grilled');
-  } else if (/seoul-garden-hotpot|haidilao|beauty-in-the-pot|suki-ya|malatang/.test(hay)) {
-    keys.push('hotpot', 'bakKutTeh', 'soup');
-  } else if (/din-tai-fung|tim-ho-wan|paradise-dynasty|crystal-jade-ion|pau|dim sum/.test(hay)) {
-    keys.push('dimsum', 'noodles', 'roastDuck', 'soup');
-  } else if (/dian-xiao-er|kam-roast|canton-paradise|crystal-jade-hk/.test(hay)) {
-    keys.push('roastDuck', 'dimsum', 'rice', 'bakKutTeh');
-  } else if (/song-fa|bak kut|soup-restaurant|yun-nans|xiang-xiang/.test(hay)) {
-    keys.push('bakKutTeh', 'soup', 'rice', 'hotpot');
-  } else if (/bibim|korean|kko-kko|hanjip|seoul|jinjja|seorae/.test(hay)) {
-    keys.push('bibimbap', 'grilled', 'hotpot');
-  } else if (/prata|sama-sama|indian|briyani|thai|nakhon|sanook|nana-thai|violet-oon/.test(hay)) {
-    keys.push('curry', 'rice', 'noodles', 'grilled');
-  } else if (/xin-yuan-ji|putien|fish soup|fish & soup|swensens-local/.test(hay)) {
-    keys.push('soup', 'bakKutTeh', 'noodles', 'dimsum');
-  } else if (/ramen|tsuta|lenu|le-shrimp/.test(hay)) {
-    keys.push('noodles', 'soup', 'dimsum', 'bakKutTeh');
-  } else if (/claypot|wok-hey|encik-tan|hainanese/.test(hay)) {
-    keys.push('rice', 'roastDuck', 'noodles', 'dimsum');
-  } else if (/astons|collins|marche|ma-maison|five-guys|shake-shack|tanyu|dancing-crab|fish & co/.test(hay)) {
-    keys.push('grilled', 'curry', 'rice', 'light');
+  if (/wok hey|wok-hey/.test(hay)) {
+    keys.push('wokBox', 'friedRice');
+  } else if (/fried rice|zi char|zichar|xiang xiang|hunan|char kway teow|fried hokkien|mini bowl|小碗菜|蒸菜/.test(hay)) {
+    keys.push('friedRice', 'rice');
+  } else if (/prata|sama sama|indian|briyani|biryani|thai|nakhon|sanook|nana original|violet oon|curry|laksa|nasi lemak|nasi padang/.test(hay)) {
+    keys.push('curry');
+  } else if (/hainanese|chicken rice|claypot|encik tan/.test(hay)) {
+    keys.push('rice', 'friedRice');
+  } else if (/five guys|shake shack|burger|mcdonald|mos burger|carl's|kfc/.test(hay)) {
+    keys.push('burger', 'grilled');
+  } else if (/indonesian bbq|ayam panggang/.test(hay)) {
+    keys.push('grilled');
+  } else if (/tanyu|dancing crab|fish & co|grilled fish/.test(hay)) {
+    keys.push('grilled', 'hotpot', 'soup');
+  } else if (/xin yuan ji|putien|fish soup|fish & soup|fish village|yong tow foo|prawn noodle|hokkien mee/.test(hay)) {
+    keys.push('soup', 'noodles');
+  } else if (/\bpho\b|nam nam|vietnamese|plain vanilla|toast box|ya kun/.test(hay)) {
+    keys.push('light', 'soup');
+  } else if (/sushi|sushiro|itacho|ichiban|genki/.test(hay)) {
+    keys.push('sushi', 'ramen');
+  } else if (/seoul garden hotpot|haidilao|beauty in the pot|suki-ya|malatang|hotpot|hot pot|steamboat/.test(hay)) {
+    keys.push('hotpot', 'soup');
+  } else if (/tim ho wan|tiong bahru pau|dim sum|chee cheong fun|sheng jian|yang's dumpling/.test(hay)) {
+    keys.push('dimsum');
+  } else if (/din tai fung|paradise dynasty|xiao long bao|dumpling/.test(hay)) {
+    keys.push('dimsum', 'noodles', 'friedRice');
+  } else if (/dian xiao er|kam’s roast|kam's roast|canton paradise|crystal jade hong kong|roast duck|char siew|hennessy duck|guan chee|hawker chan/.test(hay)) {
+    keys.push('roastDuck', 'rice');
+  } else if (/song fa|bak kut|soup restaurant|yun nans|soup guru/.test(hay)) {
+    keys.push('bakKutTeh', 'soup');
+  } else if (/bibim|korean|kko kko|hanjip|seoul|jinjja|seorae|o\.bba/.test(hay)) {
+    keys.push('bibimbap', 'grilled');
+  } else if (/ramen|tsuta|ippudo|ajisen|sanpoutei|marutama|keisuke|tonkotsu/.test(hay)) {
+    keys.push('ramen', 'noodles');
+  } else if (/chilli pan mee|pan mee|bak chor mee|minced meat noodle|dry noodle|ban mian|拌面|板面|肉脞面/.test(hay)) {
+    keys.push('chilliPanMee', 'noodles');
+  } else if (/lenu|le shrimp|la mian|noodle|wanton|wonton|hor fun|fishball/.test(hay)) {
+    keys.push('noodles', 'soup');
+  } else if (/astons|collin|marché|marche|ma maison|swensen|steak|grill|western|bistro|pasta|pizza/.test(hay)) {
+    keys.push('grilled', 'burger', 'light');
   }
 
-  const illuMap: Record<Restaurant['illustration'], PhotoKey> = {
-    soup: 'soup',
-    noodles: 'noodles',
-    rice: 'rice',
-    hotpot: 'hotpot',
-    grilled: 'grilled',
-    seafood: 'sushi',
-    light: 'light',
-  };
-  keys.push(illuMap[r.illustration]);
+  if (keys.length === 0) {
+    const illuMap: Record<Restaurant['illustration'], PhotoKey> = {
+      soup: 'soup',
+      noodles: 'noodles',
+      rice: 'rice',
+      hotpot: 'hotpot',
+      grilled: 'grilled',
+      seafood: 'sushi',
+      light: 'light',
+    };
+    keys.push(illuMap[r.illustration]);
+  }
 
   return Array.from(new Set(keys));
 }
@@ -2697,6 +1268,7 @@ const RAW_RESTAURANTS: Restaurant[] = [
   ...BASE_RESTAURANTS,
   ...MORE_RESTAURANTS,
   ...MALL_TOP_UP_RESTAURANTS,
+  ...FOOD_COURT_STALLS,
 ];
 
 export const RESTAURANTS: Restaurant[] = assignDistinctMallPhotos(RAW_RESTAURANTS);
@@ -2706,6 +1278,13 @@ export function getLocationById(id: string | null): LocationHub | undefined {
   return LOCATIONS.find((l) => l.id === id);
 }
 
+export function getActiveLocation(
+  filters: Pick<SearchFilters, 'locationId' | 'customLocation'>
+): LocationHub | undefined {
+  if (filters.customLocation) return filters.customLocation;
+  return getLocationById(filters.locationId);
+}
+
 /**
  * Computes whether a restaurant is currently open based on local time.
  */
@@ -2713,6 +1292,9 @@ export function getOpenStatus(restaurant: Restaurant): {
   isOpen: boolean;
   label: string;
 } {
+  if (restaurant.dataSource === 'osm' && restaurant.hours.startsWith('Check Google Maps')) {
+    return { isOpen: true, label: 'See hours' };
+  }
   const now = new Date();
   const hour = now.getHours() + now.getMinutes() / 60;
   if (hour >= restaurant.openHour && hour < restaurant.closeHour) {
@@ -2736,7 +1318,7 @@ export function getRestaurantDistanceM(
   }
   const selected = getLocationById(selectedLocationId);
   const restLoc = getLocationById(restaurant.locationId);
-  if (!selected || !restLoc) return restaurant.baseDistanceM + 600;
+  if (!selected || !restLoc) return restaurant.baseDistanceM;
   if (selected.region === restLoc.region) {
     return restaurant.baseDistanceM + 420;
   }
@@ -2749,12 +1331,31 @@ export function formatDistance(meters: number): string {
 }
 
 /**
- * Builds a clean Google Maps search URL for real walking directions.
+ * Builds a clean Google Maps search URL for real walking directions and live reviews.
  */
 export function getGoogleMapsDirectionsUrl(restaurant: Restaurant): string {
-  const loc = getLocationById(restaurant.locationId);
+  if (restaurant.mapsQuery) {
+    const query = encodeURIComponent(restaurant.mapsQuery);
+    return `https://www.google.com/maps/search/?api=1&query=${query}`;
+  }
+  const hostFoodCourtMatch = restaurant.unit.match(
+    /(Malaysia Boleh!?|Food Republic|Food Opera|Kopitiam|Food Junction)/i
+  );
+  if (hostFoodCourtMatch) {
+    const foodCourtName = hostFoodCourtMatch[1].replace(/!$/, '');
+    const query = encodeURIComponent(
+      `${foodCourtName} ${restaurant.mallName} Singapore`
+    );
+    return `https://www.google.com/maps/search/?api=1&query=${query}`;
+  }
+  if (restaurant.coords) {
+    const query = encodeURIComponent(
+      `${restaurant.shortName} Singapore`
+    );
+    return `https://www.google.com/maps/search/?api=1&query=${query}&center=${restaurant.coords.lat},${restaurant.coords.lng}`;
+  }
   const query = encodeURIComponent(
-    `${restaurant.shortName} ${restaurant.mallName} ${loc?.postalCode ?? ''} Singapore`
+    `${restaurant.shortName} ${restaurant.mallName} Singapore`
   );
   return `https://www.google.com/maps/search/?api=1&query=${query}`;
 }
@@ -2786,22 +1387,64 @@ export function getMatchingDishes(
   return candidates;
 }
 
+function normalizeRestaurantName(name: string): string {
+  return name.toLowerCase().replace(/[^a-z0-9]/g, '');
+}
+
 /**
- * Filters & ranks restaurants strictly according to preferences and location proximity.
+ * Filters & ranks curated + live OpenStreetMap + Data.gov.sg restaurants strictly for the chosen location.
  */
-export function findMatchingRestaurants(filters: SearchFilters): Restaurant[] {
-  const selectedLoc = getLocationById(filters.locationId);
+export function findMatchingRestaurants(
+  filters: SearchFilters,
+  liveRestaurants: Restaurant[] = []
+): Restaurant[] {
+  const selectedLoc = getActiveLocation(filters);
 
-  const filtered = RESTAURANTS.filter((restaurant) => {
-    if (selectedLoc && restaurant.locationId !== selectedLoc.id) {
-      return false;
+  // Merge curated restaurants for this hub (or curated hubs within 450m of a chosen MRT/custom pin)
+  const nearbyCuratedHubIds = new Set<string>();
+  if (selectedLoc) {
+    nearbyCuratedHubIds.add(selectedLoc.id);
+    if (selectedLoc.isCustom) {
+      for (const hub of LOCATIONS) {
+        const dLat = (hub.lat - selectedLoc.lat) * 111320;
+        const dLng =
+          (hub.lng - selectedLoc.lng) *
+          111320 *
+          Math.cos((selectedLoc.lat * Math.PI) / 180);
+        const distM = Math.hypot(dLat, dLng);
+        if (distM <= 450) {
+          nearbyCuratedHubIds.add(hub.id);
+        }
+      }
     }
+  }
 
+  const pool: Restaurant[] = [];
+  const seenNames = new Set<string>();
+
+  for (const r of RESTAURANTS) {
+    if (selectedLoc && !nearbyCuratedHubIds.has(r.locationId)) continue;
+    pool.push(r);
+    seenNames.add(normalizeRestaurantName(r.shortName));
+  }
+
+  for (const r of liveRestaurants) {
+    if (selectedLoc && r.locationId !== selectedLoc.id) continue;
+    const norm = normalizeRestaurantName(r.shortName);
+    if (seenNames.has(norm)) continue;
+    seenNames.add(norm);
+    pool.push(r);
+  }
+
+  const filtered = pool.filter((restaurant) => {
     if (filters.foodTypes.length > 0) {
       const hasMatchingDish = restaurant.dishes.some((dish) =>
         dish.foodTypes.some((ft) => filters.foodTypes.includes(ft))
       );
-      if (!hasMatchingDish) return false;
+      const hasMatchingFoodType = restaurant.foodTypes.some((ft) =>
+        filters.foodTypes.includes(ft)
+      );
+      if (!hasMatchingDish && !hasMatchingFoodType) return false;
     }
 
     if (filters.cuisines.length > 0) {
@@ -2818,8 +1461,11 @@ export function findMatchingRestaurants(filters: SearchFilters): Restaurant[] {
       if (!tasteMatch) return false;
     }
 
-    if (filters.budget) {
-      if (!restaurant.budgetTiers.includes(filters.budget)) {
+    if (filters.budgets.length > 0) {
+      const budgetMatch = restaurant.budgetTiers.some((tier) =>
+        filters.budgets.includes(tier)
+      );
+      if (!budgetMatch) {
         return false;
       }
     }
@@ -2827,14 +1473,103 @@ export function findMatchingRestaurants(filters: SearchFilters): Restaurant[] {
     return true;
   });
 
-  return [...filtered].sort((a, b) => {
-    const aSame = a.locationId === filters.locationId ? 0 : 1;
-    const bSame = b.locationId === filters.locationId ? 0 : 1;
-    if (aSame !== bSame) return aSame - bSame;
-    const distA = getRestaurantDistanceM(a, filters.locationId);
-    const distB = getRestaurantDistanceM(b, filters.locationId);
+  const getSourceRank = (r: Restaurant): number => {
+    if (!r.dataSource || r.dataSource === 'curated') return 0;
+    if (r.dataSource === 'osm') return 1;
+    return 2; // Keep official hawker centres cleanly after individual restaurants
+  };
+
+  // Prioritize restaurants whose PRIMARY food type matches what the user explicitly selected
+  const getPrimaryFoodTypeRank = (r: Restaurant): number => {
+    if (filters.foodTypes.length === 0) return 0;
+    const primaryType = r.foodTypes[0];
+    const primaryDishTypes = r.dishes[0]?.foodTypes ?? [];
+    if (
+      (primaryType && filters.foodTypes.includes(primaryType)) ||
+      (primaryDishTypes[0] && filters.foodTypes.includes(primaryDishTypes[0]))
+    ) {
+      return 0;
+    }
+    return 1;
+  };
+
+  const sorted = [...filtered].sort((a, b) => {
+    const primaryA = getPrimaryFoodTypeRank(a);
+    const primaryB = getPrimaryFoodTypeRank(b);
+    if (primaryA !== primaryB) return primaryA - primaryB;
+
+    const rankA = getSourceRank(a);
+    const rankB = getSourceRank(b);
+    if (rankA !== rankB) return rankA - rankB;
+
+    const distA = getRestaurantDistanceM(a, selectedLoc?.id ?? null);
+    const distB = getRestaurantDistanceM(b, selectedLoc?.id ?? null);
     if (distA !== distB) return distA - distB;
     return b.rating - a.rating;
+  });
+
+  // Strict filter-to-photo compatibility so e.g. selecting "Rice" never displays a fish soup photo
+  const foodTypePhotoKeys: Record<FoodType, PhotoKey[]> = {
+    Rice: ['rice', 'friedRice', 'wokBox', 'roastDuck', 'bibimbap', 'curry'],
+    Noodles: ['noodles', 'chilliPanMee', 'ramen'],
+    Soup: ['soup', 'bakKutTeh', 'hotpot'],
+    Hotpot: ['hotpot', 'bakKutTeh', 'soup'],
+    Grilled: ['grilled', 'burger', 'roastDuck', 'bibimbap'],
+    Seafood: ['sushi', 'grilled', 'soup'],
+    'Light Meals': ['light', 'dimsum', 'sushi'],
+  };
+
+  const allowedPhotoUrls: Set<string> | null =
+    filters.foodTypes.length > 0
+      ? new Set<string>(
+          filters.foodTypes.flatMap((ft) =>
+            foodTypePhotoKeys[ft].map((k) => FOOD_PHOTOS[k])
+          )
+        )
+      : null;
+
+  // Ensure the top visible batch shows filter-accurate photos and never puts identical photos side by side
+  const usedWindow: string[] = [];
+  return sorted.map((restaurant) => {
+    let displayPhoto = restaurant.photoUrl;
+
+    // If user filtered by food type(s) and this restaurant's default photo doesn't match (e.g. soup photo under Rice), align it
+    if (allowedPhotoUrls && !allowedPhotoUrls.has(displayPhoto)) {
+      const matchingDishPhoto = restaurant.dishes.find(
+        (d) =>
+          d.photoUrl &&
+          d.foodTypes.some((ft) => filters.foodTypes.includes(ft)) &&
+          allowedPhotoUrls.has(d.photoUrl)
+      )?.photoUrl;
+
+      const preferredCompatible = getPreferredPhotoKeys(restaurant)
+        .map((k) => FOOD_PHOTOS[k])
+        .filter((url) => allowedPhotoUrls.has(url));
+
+      const fallbackPool = Array.from(allowedPhotoUrls).filter(
+        (url) => url !== FOOD_PHOTOS.wokBox
+      );
+      const candidates = [
+        ...(matchingDishPhoto ? [matchingDishPhoto] : []),
+        ...preferredCompatible,
+        ...fallbackPool,
+      ];
+      displayPhoto =
+        candidates.find((url) => !usedWindow.includes(url)) ?? candidates[0];
+    } else if (usedWindow.includes(displayPhoto)) {
+      const candidates = getPreferredPhotoKeys(restaurant)
+        .map((k) => FOOD_PHOTOS[k])
+        .filter((url) => !allowedPhotoUrls || allowedPhotoUrls.has(url));
+      const alt = candidates.find((url) => !usedWindow.includes(url));
+      if (alt) displayPhoto = alt;
+    }
+
+    usedWindow.push(displayPhoto);
+    if (usedWindow.length > 3) usedWindow.shift();
+
+    return displayPhoto === restaurant.photoUrl
+      ? restaurant
+      : { ...restaurant, photoUrl: displayPhoto };
   });
 }
 

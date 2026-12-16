@@ -22,6 +22,7 @@ import type {
   RestaurantReview,
   SearchFilters,
 } from '../types';
+import { useLanguage } from '../i18n/LanguageContext';
 import { FoodPhoto } from '../components/FoodPhoto';
 
 type InfoPanel = 'hours' | 'reviews' | 'directions' | null;
@@ -36,6 +37,7 @@ interface RestaurantDetailsScreenProps {
   onBack: () => void;
   onExploreFullMenu: () => void;
   onOpenDishChoice: (preselectedDishId?: string) => void;
+  onConfirmOpenPlace?: (restaurant: Restaurant) => void;
 }
 
 export function RestaurantDetailsScreen({
@@ -48,13 +50,28 @@ export function RestaurantDetailsScreen({
   onBack,
   onExploreFullMenu,
   onOpenDishChoice,
+  onConfirmOpenPlace,
 }: RestaurantDetailsScreenProps) {
+  const {
+    tr,
+    labelOpenStatus,
+    labelDietaryTag,
+    displayMall,
+    displayRestaurantName,
+    displayRestaurantSubtitle,
+    displayRestaurantSummary,
+    displayDishName,
+    displayPriceLabel,
+    displayHours,
+  } = useLanguage();
   const [activePanel, setActivePanel] = useState<InfoPanel>(null);
   const [copied, setCopied] = useState(false);
   const [noteAuthor, setNoteAuthor] = useState('');
   const [noteText, setNoteText] = useState('');
   const [noteRating, setNoteRating] = useState(5);
 
+  const isOpenData =
+    restaurant.dataSource === 'osm' || restaurant.dataSource === 'datagov';
   const locationHub = getLocationById(restaurant.locationId);
   const openStatus = getOpenStatus(restaurant);
   const mapsUrl = getGoogleMapsDirectionsUrl(restaurant);
@@ -66,7 +83,8 @@ export function RestaurantDetailsScreen({
       : restaurant.dishes.filter((d) => d.isPopular)
   ).slice(0, 3);
 
-  const allReviews = [...userReviews, ...restaurant.reviews];
+  // Only display genuine notes saved by the user (never static pre-seeded reviews)
+  const personalNotes = userReviews;
 
   const togglePanel = (panel: InfoPanel) => {
     setActivePanel((prev) => (prev === panel ? null : panel));
@@ -86,10 +104,10 @@ export function RestaurantDetailsScreen({
     const trimmed = noteText.trim();
     if (!trimmed) return;
     onAddReview(restaurant.id, {
-      author: noteAuthor.trim() || 'You',
+      author: noteAuthor.trim() || tr('You', '我'),
       rating: noteRating,
       note: trimmed,
-      date: 'Just now',
+      date: tr('Just now', '刚刚'),
     });
     setNoteText('');
     setNoteAuthor('');
@@ -105,13 +123,17 @@ export function RestaurantDetailsScreen({
           className="inline-flex items-center gap-1 min-h-[44px] -ml-2 px-2 text-sm font-medium text-[#766B6B] hover:text-[#332B2B] transition-colors"
         >
           <ChevronLeft className="w-4 h-4" />
-          Back
+          {tr('Back', '返回')}
         </button>
 
         <button
           type="button"
           onClick={() => onToggleFavorite(restaurant.id)}
-          aria-label={isFavorite ? 'Remove from saved places' : 'Save place'}
+          aria-label={
+            isFavorite
+              ? tr('Remove from saved places', '取消收藏')
+              : tr('Save place', '收藏这家店')
+          }
           aria-pressed={isFavorite}
           className="min-h-[44px] min-w-[44px] rounded-xl inline-flex items-center justify-center text-[#766B6B] hover:bg-[#F3ECE0] transition-colors"
         >
@@ -127,12 +149,12 @@ export function RestaurantDetailsScreen({
       {/* Title & Location */}
       <div className="mb-5">
         <h1 className="text-[24px] sm:text-[28px] font-bold tracking-tight text-[#332B2B] leading-snug">
-          {restaurant.name}
+          {displayRestaurantName(restaurant)}
         </h1>
         <p className="mt-1 text-xs sm:text-sm text-[#766B6B]">
-          {restaurant.mallName} · {restaurant.unit} ·{' '}
+          {displayMall(restaurant.mallName)} · {restaurant.unit} ·{' '}
           <span className={openStatus.isOpen ? 'text-[#5A7554] font-medium' : 'text-[#8C8080]'}>
-            {openStatus.label}
+            {labelOpenStatus(openStatus.label)}
           </span>
         </p>
       </div>
@@ -154,26 +176,54 @@ export function RestaurantDetailsScreen({
           {/* Info Lines */}
           <div className="space-y-1">
             <p className="text-sm font-medium text-[#332B2B]">
-              {restaurant.subtitle}
+              {displayRestaurantSubtitle(restaurant)}
               {restaurant.dietaryTags && restaurant.dietaryTags.length > 0 && (
                 <span className="font-normal text-[#766B6B]">
-                  {' '}· {restaurant.dietaryTags.join(' · ')}
+                  {' '}· {restaurant.dietaryTags.map(labelDietaryTag).join(' · ')}
                 </span>
               )}
             </p>
             <p className="text-xs text-[#766B6B]">
-              {restaurant.mallName} · {restaurant.unit} · {restaurant.rating.toFixed(1)} / 5 ({restaurant.reviewCount + userReviews.length} reviews)
+              {isOpenData
+                ? `${displayMall(restaurant.mallName)}${restaurant.unit ? ` · ${restaurant.unit}` : ''} · ${
+                    restaurant.dataSource === 'datagov'
+                      ? tr('Official Data.gov.sg listing', '新加坡官方 Data.gov.sg 收录')
+                      : tr('Live OpenStreetMap listing', 'OpenStreetMap 实时收录')
+                  }`
+                : `${displayMall(restaurant.mallName)} · ${restaurant.unit}`}
             </p>
             <p className="text-sm font-semibold text-[#332B2B] tabular-nums pt-1">
-              Online menu prices from S${restaurant.startingPrice.toFixed(2)}
+              {isOpenData
+                ? restaurant.dataSource === 'datagov'
+                  ? tr('Typical hawker meals Under S$10', '小贩中心人均 S$10 以下')
+                  : tr(
+                      `Typical meal ${restaurant.priceRangeLabel}`,
+                      `人均参考 ${displayPriceLabel(restaurant.priceRangeLabel)}`
+                    )
+                : tr(
+                    `Online menu prices from S$${restaurant.startingPrice.toFixed(2)}`,
+                    `线上参考起价 S$${restaurant.startingPrice.toFixed(2)}`
+                  )}
             </p>
             <p className="text-[11px] text-[#8C8080]">
-              Dine-in prices and availability may differ.
+              {isOpenData
+                ? tr(
+                    'Illustration photo matched by cuisine · Open Google Maps for live menu & reviews.',
+                    '配图按菜系匹配 · 实时菜单与评分请点击下方 Google Maps 查看。'
+                  )
+                : tr(
+                    'Dine-in prices and availability may differ.',
+                    '堂食价格及供应情况请以门店实际为准。'
+                  )}
             </p>
           </div>
 
-          {/* 4 Quick Action Tiles */}
-          <div className="grid grid-cols-4 gap-2.5">
+          {/* Quick Action Tiles */}
+          <div
+            className={`grid gap-2.5 ${
+              isOpenData ? 'grid-cols-3' : 'grid-cols-4'
+            }`}
+          >
             <button
               type="button"
               onClick={() => togglePanel('hours')}
@@ -185,17 +235,19 @@ export function RestaurantDetailsScreen({
               }`}
             >
               <Clock className="w-[18px] h-[18px] text-[#766B6B]" strokeWidth={1.7} />
-              <span className="text-[11px] font-medium">Hours</span>
+              <span className="text-[11px] font-medium">{tr('Hours', '营业时间')}</span>
             </button>
 
-            <button
-              type="button"
-              onClick={onExploreFullMenu}
-              className="min-h-[68px] p-2.5 rounded-2xl border border-[#EAE2D7] bg-white hover:border-[#CCA0A3] text-[#332B2B] flex flex-col items-center justify-center gap-1.5 transition-colors"
-            >
-              <BookOpen className="w-[18px] h-[18px] text-[#766B6B]" strokeWidth={1.7} />
-              <span className="text-[11px] font-medium">Menu</span>
-            </button>
+            {!isOpenData && (
+              <button
+                type="button"
+                onClick={onExploreFullMenu}
+                className="min-h-[68px] p-2.5 rounded-2xl border border-[#EAE2D7] bg-white hover:border-[#CCA0A3] text-[#332B2B] flex flex-col items-center justify-center gap-1.5 transition-colors"
+              >
+                <BookOpen className="w-[18px] h-[18px] text-[#766B6B]" strokeWidth={1.7} />
+                <span className="text-[11px] font-medium">{tr('Dishes', '招牌菜')}</span>
+              </button>
+            )}
 
             <button
               type="button"
@@ -208,7 +260,7 @@ export function RestaurantDetailsScreen({
               }`}
             >
               <Star className="w-[18px] h-[18px] text-[#766B6B]" strokeWidth={1.7} />
-              <span className="text-[11px] font-medium">Reviews</span>
+              <span className="text-[11px] font-medium">{tr('Notes', '个人笔记')}</span>
             </button>
 
             <button
@@ -225,7 +277,7 @@ export function RestaurantDetailsScreen({
                 className="w-[18px] h-[18px] text-[#766B6B]"
                 strokeWidth={1.7}
               />
-              <span className="text-[11px] font-medium">Directions</span>
+              <span className="text-[11px] font-medium">{tr('Directions', '路线')}</span>
             </button>
           </div>
 
@@ -233,48 +285,56 @@ export function RestaurantDetailsScreen({
           {activePanel === 'hours' && (
             <div className="rounded-2xl bg-white border border-[#EAE2D7] p-4 space-y-1.5 text-sm">
               <div className="flex items-center justify-between">
-                <p className="font-semibold text-[#332B2B]">Opening Hours</p>
+                <p className="font-semibold text-[#332B2B]">
+                  {tr('Opening Hours', '营业时间')}
+                </p>
                 <span
                   className={`text-xs font-medium ${
                     openStatus.isOpen ? 'text-[#5A7554]' : 'text-[#8C8080]'
                   }`}
                 >
-                  {openStatus.label}
+                  {labelOpenStatus(openStatus.label)}
                 </span>
               </div>
-              <p className="text-[#5C5252]">{restaurant.hours}</p>
+              <p className="text-[#5C5252]">{displayHours(restaurant.hours)}</p>
               <p className="text-xs text-[#766B6B]">
-                Last order typically 30 minutes before closing.
+                {tr(
+                  'Last order typically 30 minutes before closing.',
+                  '通常在打烊前 30 分钟截单。'
+                )}
               </p>
             </div>
           )}
 
           {activePanel === 'reviews' && (
             <div className="rounded-2xl bg-white border border-[#EAE2D7] p-4 space-y-4">
-              <div className="flex items-baseline justify-between">
-                <p className="text-sm font-semibold text-[#332B2B]">
-                  Diner Notes
+              <p className="text-sm font-semibold text-[#332B2B]">
+                {tr('Your Dining Notes', '我的用餐笔记')}
+              </p>
+              {personalNotes.length === 0 ? (
+                <p className="text-xs text-[#766B6B]">
+                  {tr(
+                    'No personal notes yet. Save your own thoughts below for next time.',
+                    '还没有笔记，可以在下面记录你喜欢的菜品，方便下次参考。'
+                  )}
                 </p>
-                <p className="text-xs text-[#766B6B] tabular-nums">
-                  {restaurant.rating.toFixed(1)} / 5 ·{' '}
-                  {restaurant.reviewCount + userReviews.length} reviews
-                </p>
-              </div>
-              <div className="space-y-2.5 divide-y divide-[#F0EAE0]">
-                {allReviews.map((rev, idx) => (
-                  <div key={`${rev.author}-${idx}`} className="pt-2.5 first:pt-0">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="font-semibold text-[#332B2B]">
-                        {rev.author} · {rev.rating.toFixed(1)}★
-                      </span>
-                      <span className="text-[#8C8080]">{rev.date}</span>
+              ) : (
+                <div className="space-y-2.5 divide-y divide-[#F0EAE0]">
+                  {personalNotes.map((rev, idx) => (
+                    <div key={`${rev.author}-${idx}`} className="pt-2.5 first:pt-0">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-semibold text-[#332B2B]">
+                          {rev.author} · {rev.rating.toFixed(1)}★
+                        </span>
+                        <span className="text-[#8C8080]">{rev.date}</span>
+                      </div>
+                      <p className="text-xs text-[#5C5252] mt-1 leading-relaxed">
+                        {rev.note}
+                      </p>
                     </div>
-                    <p className="text-xs text-[#5C5252] mt-1 leading-relaxed">
-                      {rev.note}
-                    </p>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              )}
 
               {/* Add your own note */}
               <form
@@ -282,18 +342,18 @@ export function RestaurantDetailsScreen({
                 className="pt-3 border-t border-[#F0EAE0] space-y-2.5"
               >
                 <p className="text-xs font-semibold text-[#332B2B]">
-                  Add a personal note
+                  {tr('Add a personal note', '记一笔个人感受')}
                 </p>
                 <div className="flex items-center gap-2">
                   <input
                     type="text"
                     value={noteAuthor}
                     onChange={(e) => setNoteAuthor(e.target.value)}
-                    placeholder="Your name (optional)"
+                    placeholder={tr('Your name (optional)', '昵称（选填）')}
                     className="flex-1 min-h-[40px] px-3 py-2 rounded-xl bg-[#FFFBF2] border border-[#EAE2D7] text-xs text-[#332B2B] placeholder:text-[#9E9393] focus:outline-none focus:border-[#B77F83]"
                   />
                   <select
-                    aria-label="Rating"
+                    aria-label={tr('Rating', '评分')}
                     value={noteRating}
                     onChange={(e) => setNoteRating(Number(e.target.value))}
                     className="min-h-[40px] px-2.5 py-2 rounded-xl bg-[#FFFBF2] border border-[#EAE2D7] text-xs text-[#332B2B] focus:outline-none focus:border-[#B77F83]"
@@ -309,7 +369,7 @@ export function RestaurantDetailsScreen({
                   rows={2}
                   value={noteText}
                   onChange={(e) => setNoteText(e.target.value)}
-                  placeholder="What did you like here?"
+                  placeholder={tr('What did you like here?', '哪道菜好吃？下次还想点什么？')}
                   className="w-full px-3 py-2 rounded-xl bg-[#FFFBF2] border border-[#EAE2D7] text-xs text-[#332B2B] placeholder:text-[#9E9393] focus:outline-none focus:border-[#B77F83] resize-none"
                 />
                 <button
@@ -317,7 +377,7 @@ export function RestaurantDetailsScreen({
                   disabled={!noteText.trim()}
                   className="min-h-[40px] px-4 py-2 rounded-xl bg-[#B77F83] hover:bg-[#9F696D] disabled:opacity-45 text-white text-xs font-semibold transition-colors"
                 >
-                  Save Note
+                  {tr('Save Note', '保存笔记')}
                 </button>
               </form>
             </div>
@@ -328,7 +388,7 @@ export function RestaurantDetailsScreen({
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <p className="text-sm font-semibold text-[#332B2B]">
-                    {restaurant.mallName} · {restaurant.unit}
+                    {displayMall(restaurant.mallName)} · {restaurant.unit}
                   </p>
                   {locationHub && (
                     <p className="text-xs text-[#766B6B] mt-0.5">
@@ -344,12 +404,12 @@ export function RestaurantDetailsScreen({
                   {copied ? (
                     <>
                       <Check className="w-3.5 h-3.5 text-[#9F696D]" />
-                      Copied
+                      {tr('Copied', '已复制')}
                     </>
                   ) : (
                     <>
                       <Copy className="w-3.5 h-3.5 text-[#766B6B]" />
-                      Copy
+                      {tr('Copy', '复制地址')}
                     </>
                   )}
                 </button>
@@ -364,7 +424,7 @@ export function RestaurantDetailsScreen({
                 rel="noopener noreferrer"
                 className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#9F696D] hover:text-[#332B2B] transition-colors pt-0.5"
               >
-                Open in Google Maps
+                {tr('Open in Google Maps', '在 Google Maps 中打开')}
                 <ExternalLink className="w-3.5 h-3.5" />
               </a>
             </div>
@@ -372,65 +432,117 @@ export function RestaurantDetailsScreen({
         </div>
 
         {/* Popular Dishes + Primary CTAs */}
-        <div className="space-y-5">
-          <div>
-            <h2 className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#766B6B] mb-3">
-              Popular dishes
-            </h2>
+        {isOpenData ? (
+          <div className="space-y-4">
+            <div className="rounded-2xl bg-white border border-[#EAE2D7] p-4 space-y-2">
+              <p className="text-xs font-semibold uppercase tracking-[0.06em] text-[#766B6B]">
+                {tr('About this place', '门店简介')}
+              </p>
+              <p className="text-sm text-[#332B2B] leading-relaxed">
+                {displayRestaurantSummary(restaurant)}
+              </p>
+              <p className="text-xs text-[#766B6B]">
+                {restaurant.walkNote}
+              </p>
+            </div>
 
-            <div className="space-y-2.5">
-              {popularDishes.map((dish) => (
-                <button
-                  key={dish.id}
-                  type="button"
-                  onClick={() => onOpenDishChoice(dish.id)}
-                  className="w-full p-3 rounded-2xl bg-white border border-[#EAE2D7] hover:border-[#CCA0A3] text-left flex items-center justify-between gap-3 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B77F83]"
-                >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="w-14 h-14 rounded-xl overflow-hidden shrink-0">
-                      <FoodPhoto
-                        src={dish.photoUrl ?? restaurant.photoUrl}
-                        kind={dish.illustration}
-                        crop={dish.photoCrop ?? restaurant.photoCrop}
-                        alt={dish.name}
-                        fallbackSize="sm"
-                      />
-                    </div>
-                    <div className="min-w-0">
-                      <div className="text-sm font-semibold text-[#332B2B] truncate">
-                        {dish.name}
-                      </div>
-                      <div className="text-[11px] text-[#8C8080] mt-0.5">
-                        Online listing price
-                      </div>
-                    </div>
-                  </div>
-                  <span className="text-xs sm:text-sm font-semibold text-[#332B2B] tabular-nums shrink-0">
-                    {dish.priceLabel}
-                  </span>
-                </button>
-              ))}
+            <div className="space-y-2.5 pt-1">
+              <button
+                type="button"
+                onClick={() => onConfirmOpenPlace?.(restaurant)}
+                className="w-full min-h-[52px] px-6 py-3.5 rounded-2xl bg-[#B77F83] hover:bg-[#9F696D] active:scale-[0.99] text-white text-sm font-semibold transition-all duration-150 shadow-[0_2px_10px_rgba(183,127,131,0.2)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#332B2B]"
+              >
+                {tr('I’ll Eat Here', '就吃这家！')}
+              </button>
+
+              <a
+                href={mapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full min-h-[48px] px-6 py-3 rounded-2xl bg-white border border-[#EAE2D7] hover:border-[#CCA0A3] text-sm font-semibold text-[#332B2B] transition-colors inline-flex items-center justify-center gap-2"
+              >
+                {tr(
+                  'View Live Menu & Reviews on Google Maps',
+                  '在 Google Maps 查看实时菜单与评价'
+                )}
+                <ExternalLink className="w-4 h-4 text-[#766B6B]" />
+              </a>
             </div>
           </div>
+        ) : (
+          <div className="space-y-5">
+            <div>
+              <h2 className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#766B6B] mb-3">
+                {tr('Popular dishes', '人气招牌菜')}
+              </h2>
 
-          <div className="space-y-2.5 pt-1">
-            <button
-              type="button"
-              onClick={onExploreFullMenu}
-              className="w-full min-h-[52px] px-6 py-3.5 rounded-2xl bg-[#B77F83] hover:bg-[#9F696D] active:scale-[0.99] text-white text-sm font-semibold transition-all duration-150 shadow-[0_2px_10px_rgba(183,127,131,0.2)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#332B2B]"
-            >
-              Explore Full Menu
-            </button>
+              <div className="space-y-2.5">
+                {popularDishes.map((dish) => (
+                  <button
+                    key={dish.id}
+                    type="button"
+                    onClick={() => onOpenDishChoice(dish.id)}
+                    className="w-full p-3 rounded-2xl bg-white border border-[#EAE2D7] hover:border-[#CCA0A3] text-left flex items-center justify-between gap-3 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B77F83]"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      <div className="w-14 h-14 rounded-xl overflow-hidden shrink-0">
+                        <FoodPhoto
+                          src={dish.photoUrl ?? restaurant.photoUrl}
+                          kind={dish.illustration}
+                          crop={dish.photoCrop ?? restaurant.photoCrop}
+                          alt={dish.name}
+                          fallbackSize="sm"
+                        />
+                      </div>
+                      <div className="min-w-0">
+                        <div className="text-sm font-semibold text-[#332B2B] truncate">
+                          {displayDishName(dish)}
+                        </div>
+                        <div className="text-[11px] text-[#8C8080] mt-0.5">
+                          {tr('Online listing price', '线上参考价')}
+                        </div>
+                      </div>
+                    </div>
+                    <span className="text-xs sm:text-sm font-semibold text-[#332B2B] tabular-nums shrink-0">
+                      {displayPriceLabel(dish.priceLabel)}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </div>
 
-            <button
-              type="button"
-              onClick={() => onOpenDishChoice(popularDishes[0]?.id)}
-              className="w-full min-h-[48px] px-6 py-3 rounded-2xl bg-white border border-[#EAE2D7] hover:border-[#CCA0A3] text-sm font-semibold text-[#332B2B] transition-colors"
-            >
-              Help Me Decide What to Order
-            </button>
+            <div className="space-y-2.5 pt-1">
+              <button
+                type="button"
+                onClick={onExploreFullMenu}
+                className="w-full min-h-[52px] px-6 py-3.5 rounded-2xl bg-[#B77F83] hover:bg-[#9F696D] active:scale-[0.99] text-white text-sm font-semibold transition-all duration-150 shadow-[0_2px_10px_rgba(183,127,131,0.2)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#332B2B]"
+              >
+                {tr('View Signature Dishes', '查看招牌菜列表')}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => onOpenDishChoice(popularDishes[0]?.id)}
+                className="w-full min-h-[48px] px-6 py-3 rounded-2xl bg-white border border-[#EAE2D7] hover:border-[#CCA0A3] text-sm font-semibold text-[#332B2B] transition-colors"
+              >
+                {tr('Help Me Decide What to Order', '帮我选一道菜')}
+              </button>
+
+              <a
+                href={mapsUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full min-h-[44px] px-4 py-2.5 rounded-2xl text-xs font-semibold text-[#9F696D] hover:text-[#332B2B] transition-colors inline-flex items-center justify-center gap-1.5"
+              >
+                {tr(
+                  'View Live Menu & Reviews on Google Maps',
+                  '在 Google Maps 查看实时菜单与评价'
+                )}
+                <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+            </div>
           </div>
-        </div>
+        )}
       </div>
     </div>
   );

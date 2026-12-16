@@ -55,6 +55,7 @@ export interface LocationHub {
   lat: number;
   lng: number;
   mrtExit: string;
+  isCustom?: boolean;
 }
 
 export interface MenuDish {
@@ -80,6 +81,8 @@ export interface RestaurantReview {
   note: string;
   date: string;
 }
+
+export type RestaurantDataSource = 'curated' | 'osm' | 'datagov';
 
 export interface Restaurant {
   id: string;
@@ -110,15 +113,19 @@ export interface Restaurant {
   reviews: RestaurantReview[];
   menuCategories: string[];
   dishes: MenuDish[];
+  dataSource?: RestaurantDataSource;
+  coords?: { lat: number; lng: number };
+  mapsQuery?: string;
 }
 
 export interface SearchFilters {
   locationId: string | null;
+  customLocation?: LocationHub | null;
   useCurrentLocation: boolean;
   foodTypes: FoodType[];
   cuisines: CuisineStyle[];
   tastes: TastePreference[];
-  budget: BudgetTier | null;
+  budgets: BudgetTier[];
 }
 
 export interface SavedDecision {

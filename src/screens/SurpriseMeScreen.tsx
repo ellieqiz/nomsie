@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ChevronLeft } from 'lucide-react';
+import { useLanguage } from '../i18n/LanguageContext';
 import type { MenuDish, Restaurant } from '../types';
 import { FoodPhoto } from '../components/FoodPhoto';
 
@@ -18,6 +19,13 @@ export function SurpriseMeScreen({
   onViewRestaurant,
   onSurpriseAgain,
 }: SurpriseMeScreenProps) {
+  const {
+    tr,
+    displayMall,
+    displayRestaurantName,
+    displayRestaurantSubtitle,
+    displayDishName,
+  } = useLanguage();
   const [rolling, setRolling] = useState(false);
 
   const handleAgain = () => {
@@ -36,17 +44,20 @@ export function SurpriseMeScreen({
           className="inline-flex items-center gap-1 min-h-[44px] -ml-2 px-2 text-sm font-medium text-[#766B6B] hover:text-[#332B2B] transition-colors"
         >
           <ChevronLeft className="w-4 h-4" />
-          Back
+          {tr('Back', '返回')}
         </button>
       </div>
 
       {/* Heading */}
       <div className="mb-6">
         <h1 className="text-[26px] font-bold tracking-tight text-[#332B2B]">
-          Surprise Me!
+          {tr('Surprise Me!', '今日灵感推荐')}
         </h1>
         <p className="mt-1 text-sm text-[#766B6B]">
-          A little inspiration for your next meal.
+          {tr(
+            'A little inspiration for your next meal.',
+            '不想纠结？给你抽一家附近的好选择。'
+          )}
         </p>
       </div>
 
@@ -84,14 +95,27 @@ export function SurpriseMeScreen({
         </div>
         <div className="p-5 space-y-1.5">
           <p className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#8C8080]">
-            Today’s pick
+            {tr('Today’s pick', '今日抽签')}
           </p>
           <h2 className="text-lg font-bold text-[#332B2B] leading-snug">
-            {restaurant.name}
+            {displayRestaurantName(restaurant)}
           </h2>
-          <p className="text-sm text-[#5C5252]">{featuredDish.name}</p>
+          <p className="text-sm text-[#5C5252]">
+            {restaurant.dataSource === 'osm' ||
+            restaurant.dataSource === 'datagov'
+              ? displayRestaurantSubtitle(restaurant)
+              : displayDishName(featuredDish)}
+          </p>
           <p className="text-xs text-[#766B6B] tabular-nums pt-0.5">
-            {restaurant.mallName} · Online price {featuredDish.priceLabel}
+            {displayMall(restaurant.mallName)} ·{' '}
+            {restaurant.dataSource === 'datagov'
+              ? tr('Official Data.gov.sg · Under S$10', '官方小贩中心 · S$10 以下')
+              : restaurant.dataSource === 'osm'
+                ? tr('Live OpenStreetMap', '实时地图门店')
+                : tr(
+                    `Online price ${featuredDish.priceLabel}`,
+                    `参考价 ${featuredDish.priceLabel}`
+                  )}
           </p>
         </div>
       </div>
@@ -103,7 +127,7 @@ export function SurpriseMeScreen({
           onClick={() => onViewRestaurant(restaurant)}
           className="w-full min-h-[52px] px-6 py-3.5 rounded-2xl bg-[#B77F83] hover:bg-[#9F696D] active:scale-[0.99] text-white text-sm font-semibold transition-all duration-150 shadow-[0_2px_10px_rgba(183,127,131,0.2)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#332B2B]"
         >
-          View Restaurant
+          {tr('View Restaurant', '查看这家餐厅')}
         </button>
 
         <button
@@ -111,7 +135,7 @@ export function SurpriseMeScreen({
           onClick={handleAgain}
           className="w-full min-h-[48px] px-6 py-3 rounded-2xl bg-white border border-[#EAE2D7] hover:border-[#CCA0A3] text-sm font-semibold text-[#332B2B] transition-colors"
         >
-          Surprise Me Again
+          {tr('Surprise Me Again', '再抽一家')}
         </button>
       </div>
     </div>

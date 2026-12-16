@@ -5,7 +5,8 @@ import {
   Sparkles,
   ChevronRight,
 } from 'lucide-react';
-import { BUDGET_TIERS, getLocationById } from '../data/restaurants';
+import { BUDGET_TIERS, getActiveLocation } from '../data/restaurants';
+import { useLanguage } from '../i18n/LanguageContext';
 import type {
   BudgetTier,
   CuisineStyle,
@@ -19,6 +20,7 @@ interface HomeScreenProps {
   filters: SearchFilters;
   matchCount: number;
   isLocating: boolean;
+  isLoadingLive?: boolean;
   onUseCurrentLocation: () => void;
   onOpenLocationPicker: () => void;
   onToggleFoodType: (ft: FoodType) => void;
@@ -34,6 +36,7 @@ export function HomeScreen({
   filters,
   matchCount,
   isLocating,
+  isLoadingLive = false,
   onUseCurrentLocation,
   onOpenLocationPicker,
   onToggleFoodType,
@@ -44,18 +47,22 @@ export function HomeScreen({
   onFindFood,
   onSurpriseMe,
 }: HomeScreenProps) {
-  const selectedLocation = getLocationById(filters.locationId);
-  const canSurprise = Boolean(filters.locationId);
+  const { tr, labelBudget, displayMall } = useLanguage();
+  const selectedLocation = getActiveLocation(filters);
+  const canSurprise = Boolean(selectedLocation);
 
   return (
     <div className="animate-screen-enter">
       {/* Header Title Block */}
       <div className="mb-7">
         <h1 className="text-[26px] font-bold tracking-tight text-[#332B2B] leading-tight">
-          What are you craving?
+          {tr('What are you craving?', '今天想吃点什么？')}
         </h1>
         <p className="mt-1.5 text-sm text-[#766B6B]">
-          Tell us what you feel like eating today.
+          {tr(
+            'Tell us what you feel like eating today.',
+            '选个大概方向，我们帮你挑出最合适的 3 家。'
+          )}
         </p>
       </div>
 
@@ -66,7 +73,7 @@ export function HomeScreen({
             id="section-location"
             className="text-[11px] font-semibold tracking-[0.06em] uppercase text-[#766B6B] mb-3"
           >
-            01 Where do you want to eat?
+            {tr('01 Where do you want to eat?', '01 想在哪里吃？')}
           </h2>
 
           <div className="space-y-2.5">
@@ -82,21 +89,21 @@ export function HomeScreen({
                 <div className="min-w-0">
                   <div className="text-sm font-semibold text-[#332B2B] truncate">
                     {filters.useCurrentLocation
-                      ? 'Use my current location'
+                      ? tr('Use my current location', '使用当前位置')
                       : selectedLocation
-                        ? selectedLocation.name
-                        : 'Use my current location'}
+                        ? displayMall(selectedLocation.name)
+                        : tr('Use my current location', '使用当前位置')}
                   </div>
                   <div className="text-xs text-[#766B6B] truncate">
                     {isLocating
-                      ? 'Checking nearby area…'
+                      ? tr('Checking nearby area…', '正在定位附近商圈…')
                       : selectedLocation
-                        ? `${selectedLocation.name} · ${
+                        ? `${displayMall(selectedLocation.name)} · ${
                             filters.useCurrentLocation
-                              ? 'nearby'
+                              ? tr('nearby', '附近')
                               : selectedLocation.area
                           }`
-                        : 'Tap to detect nearby area'}
+                        : tr('Tap to detect nearby area', '点击获取附近位置')}
                   </div>
                 </div>
               </div>
@@ -109,8 +116,8 @@ export function HomeScreen({
                 }`}
                 aria-label={
                   filters.locationId
-                    ? 'Location selected'
-                    : 'Location not selected'
+                    ? tr('Location selected', '已选位置')
+                    : tr('Location not selected', '未选位置')
                 }
               >
                 <Check className="w-3.5 h-3.5" strokeWidth={2.4} />
@@ -119,7 +126,7 @@ export function HomeScreen({
 
             <div className="flex items-center gap-3 px-2 py-0.5">
               <div className="h-px flex-1 bg-[#EAE2D7]" />
-              <span className="text-[11px] text-[#9E9393]">or</span>
+              <span className="text-[11px] text-[#9E9393]">{tr('or', '或')}</span>
               <div className="h-px flex-1 bg-[#EAE2D7]" />
             </div>
 
@@ -135,8 +142,11 @@ export function HomeScreen({
                 />
                 <span className="text-sm text-[#766B6B] truncate">
                   {!filters.useCurrentLocation && selectedLocation
-                    ? `${selectedLocation.name} · ${selectedLocation.address}`
-                    : 'Enter an area, postal code or mall'}
+                    ? `${displayMall(selectedLocation.name)} · ${selectedLocation.address}`
+                    : tr(
+                        'Enter an area, postal code or mall',
+                        '搜索新加坡区域、地铁站、商场或邮编'
+                      )}
                 </span>
               </span>
               <ChevronRight className="w-4 h-4 text-[#9E9393] shrink-0" />
@@ -158,16 +168,21 @@ export function HomeScreen({
 
         {/* 03 WHAT'S YOUR BUDGET? */}
         <section aria-labelledby="section-budget">
-          <h2
-            id="section-budget"
-            className="text-[11px] font-semibold tracking-[0.06em] uppercase text-[#766B6B] mb-3"
-          >
-            03 What’s your budget?
-          </h2>
+          <div className="flex items-baseline justify-between gap-2 mb-3">
+            <h2
+              id="section-budget"
+              className="text-[11px] font-semibold tracking-[0.06em] uppercase text-[#766B6B]"
+            >
+              {tr('03 What’s your budget?', '03 预算大概多少？')}
+            </h2>
+            <span className="text-[11px] text-[#9E9393]">
+              {tr('Pick one or more', '可多选')}
+            </span>
+          </div>
 
           <div className="grid grid-cols-2 gap-2.5">
             {BUDGET_TIERS.map((tier) => {
-              const selected = filters.budget === tier;
+              const selected = filters.budgets.includes(tier);
               return (
                 <button
                   key={tier}
@@ -180,7 +195,7 @@ export function HomeScreen({
                       : 'bg-white border-[#EAE2D7] text-[#332B2B] font-medium hover:border-[#D5C9BC]'
                   }`}
                 >
-                  <span>{tier}</span>
+                  <span>{labelBudget(tier)}</span>
                 </button>
               );
             })}
@@ -196,17 +211,38 @@ export function HomeScreen({
           >
             <span className="flex items-center gap-2 text-[15px] font-semibold leading-snug">
               <Search className="w-4 h-4" strokeWidth={2.2} />
-              Find Food
-              <span className="text-white/85 font-normal tabular-nums">
-                ({matchCount})
-              </span>
+              {matchCount > 12 ? (
+                tr('Find My Top 3', '帮我挑最好的 3 家')
+              ) : (
+                <>
+                  {tr('Find Food', '开始推荐')}
+                  {matchCount > 0 && (
+                    <span className="text-white/85 font-normal tabular-nums">
+                      ({matchCount})
+                    </span>
+                  )}
+                </>
+              )}
             </span>
             <span className="text-[11px] text-white/85 mt-0.5">
-              {matchCount > 0
-                ? `${matchCount} ${
-                    matchCount === 1 ? 'restaurant matches' : 'restaurants match'
-                  } your preferences`
-                : 'Get recommendations based on your preferences'}
+              {isLoadingLive
+                ? tr('Loading live nearby places…', '正在加载附近实时餐厅…')
+                : matchCount > 12
+                  ? tr(
+                      'Plenty of great spots nearby · we’ll narrow it to 3',
+                      '附近选择很丰富 · 我们帮你精选 3 家'
+                    )
+                  : matchCount > 0
+                    ? tr(
+                        `${matchCount} ${
+                          matchCount === 1 ? 'place matches' : 'places match'
+                        } · we’ll pick your best 3`,
+                        `匹配到 ${matchCount} 家 · 优先展示最合适的 3 家`
+                      )
+                    : tr(
+                        'No exact matches — tap to see quick adjustments',
+                        '暂无完全匹配 — 点击查看放宽建议'
+                      )}
             </span>
           </button>
 
@@ -222,12 +258,12 @@ export function HomeScreen({
           >
             <span className="flex items-center gap-1.5 text-[15px] font-semibold leading-snug">
               <Sparkles className="w-4 h-4 text-[#B77F83]" strokeWidth={2} />
-              Surprise Me
+              {tr('Surprise Me', '随便帮我选一家')}
             </span>
             <span className="text-[11px] text-[#766B6B] mt-0.5">
               {canSurprise
-                ? 'Pick a nearby place for me'
-                : 'Select a location first to unlock'}
+                ? tr('Pick a nearby place for me', '不想纠结，直接抽一家附近的')
+                : tr('Select a location first to unlock', '请先选择位置')}
             </span>
           </button>
         </div>
