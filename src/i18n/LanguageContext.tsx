@@ -83,6 +83,7 @@ const DIETARY_TAG_ZH: Record<string, string> = {
   'No pork, no lard': '无猪肉无猪油',
   'Food court stall': '食阁档口',
   'Hawker centre': '小贩中心',
+  Vegetarian: '素食餐厅',
   'Vegetarian options': '有素食可选',
   'Vegetarian-friendly': '素食友好',
   'Inside Scarlett 思家客': '思家客超市内',

@@ -75,6 +75,7 @@ const RESTAURANT_NAME_ZH: Record<string, string> = {
   'Seoul Garden HotPot': '首尔花园韩式火锅 (Seoul Garden)',
   'Jinjja Kitchen': 'Jinjja 韩式厨房',
   'Jinjja Chicken': 'Jinjja 韩式炸鸡',
+  Greendot: '绿点素食 (Greendot)',
   'Ichiban Boshi': '一番星日料 (Ichiban Boshi)',
   'Seorae Jib Korean Charcoal BBQ': '喜来稀肉韩式烤肉 (Seorae Jib)',
   'Seorae Korean Charcoal BBQ': '喜来稀肉韩式烤肉 (Seorae)',
@@ -310,6 +311,8 @@ const DISH_NAME_ZH: Record<string, string> = {
   'Roast Duck & Honey Char Siew Rice': '烧鸭蜜汁叉烧饭',
   'Char Siew Pau & Steamed Siew Mai Combo': '叉烧包配蒸烧卖拼盘',
   'Lor Mai Gai & Fan Choy Set': '糯米鸡配饭菜套餐',
+  "Rendang Lion's Mane Mushroom Bento": '仁当猴头菇素食便当',
+  'Angelica Herbal Noodles': '当归药材素面',
 
   // Food Court Stalls across 10 malls
   'Signature Dry Chilli Pan Mee': '招牌干捞辣椒板面',
@@ -468,6 +471,8 @@ const SINGAPORE_BRAND_PATTERNS: [RegExp, string][] = [
   [/\bsaboten\b/i, '胜博殿日式炸猪排 (Saboten)'],
   [/\btonkichi\b/i, '豚吉日式炸猪排 (Tonkichi)'],
   [/\bma maison\b/i, 'Ma Maison 日式洋食'],
+  [/\bgreendot\b/i, '绿点素食 (Greendot)'],
+  [/\belemen\b/i, '元素素食 (Elemen)'],
   [/\bhoshino coffee\b/i, '星乃珈琲店 (Hoshino Coffee)'],
   [/\bmaki-?san\b/i, 'Maki-San 自选寿司卷'],
   [/\bdon don donki\b/i, '唐吉诃德熟食 (Don Don Donki)'],

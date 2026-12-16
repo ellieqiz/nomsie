@@ -32,16 +32,11 @@ interface YourPicksScreenProps {
 }
 
 export function isHalalRestaurant(r: Restaurant): boolean {
-  return (r.dietaryTags ?? []).some((t) => /halal/i.test(t));
+  return (r.dietaryTags ?? []).some((t) => /\bhalal\b/i.test(t));
 }
 
 export function isVegetarianFriendlyRestaurant(r: Restaurant): boolean {
-  if ((r.dietaryTags ?? []).some((t) => /veg/i.test(t))) return true;
-  return r.dishes.some((d) =>
-    /\b(vegetarian|veggie|lei cha|tofu|mushroom soup|plain prata|egg & plain prata|wheatgrass tofu)\b/i.test(
-      `${d.name} ${d.description} ${d.dietaryNote ?? ''}`
-    )
-  );
+  return (r.dietaryTags ?? []).some((t) => /\b(vegetarian|vegan)\b/i.test(t));
 }
 
 export function applyDietaryQuickFilter(
@@ -166,51 +161,51 @@ export function YourPicksScreen({
       </div>
 
       {/* Optional Minimal Dietary Toggles (Halal / Vegetarian only) */}
-      {(halalCount > 0 || vegCount > 0) && (
-        <div
-          className="mb-5 flex flex-wrap items-center gap-2"
-          role="group"
-          aria-label={tr('Dietary preferences', '饮食偏好筛选')}
+      <div
+        className="mb-5 flex flex-wrap items-center gap-2"
+        role="group"
+        aria-label={tr('Dietary preferences', '饮食偏好筛选')}
+      >
+        <button
+          type="button"
+          onClick={() => handleToggleDietary('halal')}
+          disabled={halalCount === 0}
+          aria-pressed={dietaryFilter === 'halal'}
+          className={`min-h-[36px] px-3 py-1.5 rounded-xl border text-xs inline-flex items-center gap-1.5 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B77F83] ${
+            halalCount === 0
+              ? 'bg-[#FAF6EE] border-[#EAE2D7] text-[#A99F9F] opacity-60 cursor-not-allowed'
+              : dietaryFilter === 'halal'
+                ? 'bg-[#F3E5E6] border-[#CCA0A3] text-[#332B2B] font-semibold'
+                : 'bg-white border-[#EAE2D7] text-[#5C5252] font-medium hover:border-[#D5C9BC]'
+          }`}
         >
-          {halalCount > 0 && (
-            <button
-              type="button"
-              onClick={() => handleToggleDietary('halal')}
-              aria-pressed={dietaryFilter === 'halal'}
-              className={`min-h-[36px] px-3 py-1.5 rounded-xl border text-xs inline-flex items-center gap-1.5 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B77F83] ${
-                dietaryFilter === 'halal'
-                  ? 'bg-[#F3E5E6] border-[#CCA0A3] text-[#332B2B] font-semibold'
-                  : 'bg-white border-[#EAE2D7] text-[#5C5252] font-medium hover:border-[#D5C9BC]'
-              }`}
-            >
-              {dietaryFilter === 'halal' && (
-                <Check className="w-3.5 h-3.5 text-[#8E575B]" strokeWidth={2.4} />
-              )}
-              <span>{tr('Halal only', '仅看清真 Halal')}</span>
-              <span className="text-[#8C8080] tabular-nums">({halalCount})</span>
-            </button>
+          {dietaryFilter === 'halal' && halalCount > 0 && (
+            <Check className="w-3.5 h-3.5 text-[#8E575B]" strokeWidth={2.4} />
           )}
+          <span>{tr('Halal only', '仅看清真 Halal')}</span>
+          <span className="text-[#8C8080] tabular-nums">({halalCount})</span>
+        </button>
 
-          {vegCount > 0 && (
-            <button
-              type="button"
-              onClick={() => handleToggleDietary('vegetarian')}
-              aria-pressed={dietaryFilter === 'vegetarian'}
-              className={`min-h-[36px] px-3 py-1.5 rounded-xl border text-xs inline-flex items-center gap-1.5 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B77F83] ${
-                dietaryFilter === 'vegetarian'
-                  ? 'bg-[#F3E5E6] border-[#CCA0A3] text-[#332B2B] font-semibold'
-                  : 'bg-white border-[#EAE2D7] text-[#5C5252] font-medium hover:border-[#D5C9BC]'
-              }`}
-            >
-              {dietaryFilter === 'vegetarian' && (
-                <Check className="w-3.5 h-3.5 text-[#8E575B]" strokeWidth={2.4} />
-              )}
-              <span>{tr('Vegetarian-friendly', '素食友好')}</span>
-              <span className="text-[#8C8080] tabular-nums">({vegCount})</span>
-            </button>
+        <button
+          type="button"
+          onClick={() => handleToggleDietary('vegetarian')}
+          disabled={vegCount === 0}
+          aria-pressed={dietaryFilter === 'vegetarian'}
+          className={`min-h-[36px] px-3 py-1.5 rounded-xl border text-xs inline-flex items-center gap-1.5 transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B77F83] ${
+            vegCount === 0
+              ? 'bg-[#FAF6EE] border-[#EAE2D7] text-[#A99F9F] opacity-60 cursor-not-allowed'
+              : dietaryFilter === 'vegetarian'
+                ? 'bg-[#F3E5E6] border-[#CCA0A3] text-[#332B2B] font-semibold'
+                : 'bg-white border-[#EAE2D7] text-[#5C5252] font-medium hover:border-[#D5C9BC]'
+          }`}
+        >
+          {dietaryFilter === 'vegetarian' && vegCount > 0 && (
+            <Check className="w-3.5 h-3.5 text-[#8E575B]" strokeWidth={2.4} />
           )}
-        </div>
-      )}
+          <span>{tr('Vegetarian-friendly', '素食友好')}</span>
+          <span className="text-[#8C8080] tabular-nums">({vegCount})</span>
+        </button>
+      </div>
 
       <div className="space-y-4">
         {/* Primary Recommendation Featured Restaurant Card */}

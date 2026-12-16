@@ -624,7 +624,7 @@ export async function fetchLiveOpenStreetMapRestaurants(
   // Check sessionStorage cache for instant revisits in browser
   try {
     if (typeof sessionStorage !== 'undefined') {
-      const raw = sessionStorage.getItem(`nomsie_osm_v4_${cacheKey}`);
+      const raw = sessionStorage.getItem(`nomsie_osm_v5_${cacheKey}`);
       if (raw) {
         const parsed = JSON.parse(raw) as Restaurant[];
         if (Array.isArray(parsed) && parsed.length > 0) {
@@ -783,10 +783,30 @@ export async function fetchLiveOpenStreetMapRestaurants(
     const photoUrl = FOOD_PHOTOS[chosenPhotoKey];
 
     const dietaryTags: string[] = [];
-    if (tags['diet:halal'] === 'yes' || tags['diet:halal'] === 'only') {
+    const osmCuisineLower = osmCuisine.toLowerCase();
+    const isKnownMuisHalalChain =
+      /\b(mcdonald'?s?|kfc|burger king|subway|pizza hut|domino'?s?|jollibee|popeyes|texas chicken|long john silver'?s?|wingstop|swensen'?s?|nando'?s?|poulet|stuff'?d|4\s*fingers|encik tan|maki-?san|wok hey|so pho|sanook kitchen|jinjja|crave|hajah maimunah|arnold'?s fried chicken)\b/i.test(
+        item.name
+      );
+    const isKnownVegetarianPlace =
+      /\b(vegetarian|vegan|greendot|elemen|sufood|real food|veganburg|annalakshmi|komala vilas|saravanaa bhavan|whole earth|lingzhi|lotus vegetarian|herbivore|nature cafe|gokoku)\b/i.test(
+        item.name
+      ) || /\b(vegetarian|vegan)\b/.test(osmCuisineLower);
+
+    if (
+      tags['diet:halal'] === 'yes' ||
+      tags['diet:halal'] === 'only' ||
+      isKnownMuisHalalChain
+    ) {
       dietaryTags.push('Halal-certified');
     }
-    if (tags['diet:vegetarian'] === 'yes' || tags['diet:vegetarian'] === 'only') {
+    if (
+      tags['diet:vegetarian'] === 'yes' ||
+      tags['diet:vegetarian'] === 'only' ||
+      tags['diet:vegan'] === 'yes' ||
+      tags['diet:vegan'] === 'only' ||
+      isKnownVegetarianPlace
+    ) {
       dietaryTags.push('Vegetarian options');
     }
     if (tags.takeaway === 'yes') {
@@ -873,7 +893,7 @@ export async function fetchLiveOpenStreetMapRestaurants(
   try {
     if (typeof sessionStorage !== 'undefined' && mapped.length > 0) {
       sessionStorage.setItem(
-        `nomsie_osm_v4_${cacheKey}`,
+        `nomsie_osm_v5_${cacheKey}`,
         JSON.stringify(mapped)
       );
     }
