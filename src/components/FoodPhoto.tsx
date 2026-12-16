@@ -10,6 +10,12 @@ export const FOOD_PHOTOS = {
   grilled: '/src/assets/images/food_grilled_seafood_1797389711026.jpg',
   seafood: '/src/assets/images/food_grilled_seafood_1797389711026.jpg',
   light: '/src/assets/images/food_light_vietnamese_1797389713165.jpg',
+  dimsum: '/src/assets/images/food_dimsum_dumplings_1797416679109.jpg',
+  roastDuck: '/src/assets/images/food_roast_duck_1797416679875.jpg',
+  bakKutTeh: '/src/assets/images/food_bak_kut_teh_1797416680441.jpg',
+  sushi: '/src/assets/images/food_sushi_platter_1797416678814.jpg',
+  bibimbap: '/src/assets/images/food_korean_bibimbap_1797416681505.jpg',
+  curry: '/src/assets/images/food_spiced_curry_1797416683122.jpg',
 } as const;
 
 export function getPhotoForKind(kind: IllustrationKind): string {

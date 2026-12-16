@@ -160,7 +160,7 @@ export const LOCATIONS: LocationHub[] = [
   },
 ];
 
-export const RESTAURANTS: Restaurant[] = [
+const BASE_RESTAURANTS: Restaurant[] = [
   // =========================================================================
   // WEST — JURONG POINT
   // =========================================================================
@@ -2604,9 +2604,102 @@ export const RESTAURANTS: Restaurant[] = [
       },
     ],
   },
+];
+
+const ALL_PHOTO_KEYS = [
+  'soup',
+  'noodles',
+  'rice',
+  'hotpot',
+  'grilled',
+  'light',
+  'dimsum',
+  'roastDuck',
+  'bakKutTeh',
+  'sushi',
+  'bibimbap',
+  'curry',
+] as const;
+
+type PhotoKey = (typeof ALL_PHOTO_KEYS)[number];
+
+function getPreferredPhotoKeys(r: Restaurant): PhotoKey[] {
+  const hay = `${r.id} ${r.name} ${r.subtitle}`.toLowerCase();
+  const keys: PhotoKey[] = [];
+
+  if (/pho|nam-nam|vietnamese|plain-vanilla|toast-box|ya-kun/.test(hay)) {
+    keys.push('light', 'soup', 'dimsum');
+  } else if (/sushi|sushiro|itacho|ichiban/.test(hay)) {
+    keys.push('sushi', 'noodles', 'grilled');
+  } else if (/seoul-garden-hotpot|haidilao|beauty-in-the-pot|suki-ya|malatang/.test(hay)) {
+    keys.push('hotpot', 'bakKutTeh', 'soup');
+  } else if (/din-tai-fung|tim-ho-wan|paradise-dynasty|crystal-jade-ion|pau|dim sum/.test(hay)) {
+    keys.push('dimsum', 'noodles', 'roastDuck', 'soup');
+  } else if (/dian-xiao-er|kam-roast|canton-paradise|crystal-jade-hk/.test(hay)) {
+    keys.push('roastDuck', 'dimsum', 'rice', 'bakKutTeh');
+  } else if (/song-fa|bak kut|soup-restaurant|yun-nans|xiang-xiang/.test(hay)) {
+    keys.push('bakKutTeh', 'soup', 'rice', 'hotpot');
+  } else if (/bibim|korean|kko-kko|hanjip|seoul|jinjja|seorae/.test(hay)) {
+    keys.push('bibimbap', 'grilled', 'hotpot');
+  } else if (/prata|sama-sama|indian|briyani|thai|nakhon|sanook|nana-thai|violet-oon/.test(hay)) {
+    keys.push('curry', 'rice', 'noodles', 'grilled');
+  } else if (/xin-yuan-ji|putien|fish soup|fish & soup|swensens-local/.test(hay)) {
+    keys.push('soup', 'bakKutTeh', 'noodles', 'dimsum');
+  } else if (/ramen|tsuta|lenu|le-shrimp/.test(hay)) {
+    keys.push('noodles', 'soup', 'dimsum', 'bakKutTeh');
+  } else if (/claypot|wok-hey|encik-tan|hainanese/.test(hay)) {
+    keys.push('rice', 'roastDuck', 'noodles', 'dimsum');
+  } else if (/astons|collins|marche|ma-maison|five-guys|shake-shack|tanyu|dancing-crab|fish & co/.test(hay)) {
+    keys.push('grilled', 'curry', 'rice', 'light');
+  }
+
+  const illuMap: Record<Restaurant['illustration'], PhotoKey> = {
+    soup: 'soup',
+    noodles: 'noodles',
+    rice: 'rice',
+    hotpot: 'hotpot',
+    grilled: 'grilled',
+    seafood: 'sushi',
+    light: 'light',
+  };
+  keys.push(illuMap[r.illustration]);
+
+  return Array.from(new Set(keys));
+}
+
+function assignDistinctMallPhotos(rawList: Restaurant[]): Restaurant[] {
+  const usedByMall = new Map<string, Set<PhotoKey>>();
+
+  return rawList.map((restaurant) => {
+    let used = usedByMall.get(restaurant.locationId);
+    if (!used) {
+      used = new Set<PhotoKey>();
+      usedByMall.set(restaurant.locationId, used);
+    }
+
+    const candidates = getPreferredPhotoKeys(restaurant);
+    const chosenKey =
+      candidates.find((key) => !used.has(key)) ?? candidates[0];
+    used.add(chosenKey);
+
+    const chosenUrl = FOOD_PHOTOS[chosenKey];
+    return {
+      ...restaurant,
+      photoUrl: chosenUrl,
+      dishes: restaurant.dishes.map((dish, index) =>
+        index === 0 ? { ...dish, photoUrl: chosenUrl } : dish
+      ),
+    };
+  });
+}
+
+const RAW_RESTAURANTS: Restaurant[] = [
+  ...BASE_RESTAURANTS,
   ...MORE_RESTAURANTS,
   ...MALL_TOP_UP_RESTAURANTS,
 ];
+
+export const RESTAURANTS: Restaurant[] = assignDistinctMallPhotos(RAW_RESTAURANTS);
 
 export function getLocationById(id: string | null): LocationHub | undefined {
   if (!id) return undefined;
