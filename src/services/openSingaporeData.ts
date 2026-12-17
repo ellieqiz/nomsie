@@ -51,17 +51,19 @@ const EXACT_OSM_CUISINE_PHOTO: Record<string, PhotoKey> = {
   italian: 'westernGrill',
   pizza: 'westernGrill',
   pasta: 'westernGrill',
-  chicken: 'westernGrill',
+  chicken: 'friedChicken',
+  fried_chicken: 'friedChicken',
+  fish_and_chips: 'friedChicken',
   burger: 'burger',
   american: 'burger',
   seafood: 'seafood',
   vietnamese: 'light',
   salad: 'cafeBrunch',
-  sandwich: 'cafeBrunch',
-  cafe: 'cafeBrunch',
-  coffee_shop: 'cafeBrunch',
-  bakery: 'cafeBrunch',
-  breakfast: 'cafeBrunch',
+  sandwich: 'bakeryPastry',
+  cafe: 'bakeryPastry',
+  coffee_shop: 'bakeryPastry',
+  bakery: 'bakeryPastry',
+  breakfast: 'kayaToast',
   vegetarian: 'cafeBrunch',
   vegan: 'cafeBrunch',
   dim_sum: 'dimsum',
@@ -399,16 +401,32 @@ function classifyOpenPlace(
     tastes.add('Rich');
     illustration = 'rice';
     subtitle = 'Charcoal-style claypot rice';
-  } else if (/burger|mcdonald|kfc|mos burger|five guys|shake shack|carl's|wendy|subway|popeyes|jollibee|texas chicken|wingstop|long john|fast_food/.test(raw) || amenity === 'fast_food') {
-    photoCandidates.push('burger', 'grilled');
+  } else if (/long john|kfc|popeyes|texas chicken|jollibee|wingstop|arnold|fried chicken|4\s*fingers|chicken up|tenderfresh|fish & chips|fish and chips|炸鸡|炸鱼/.test(raw)) {
+    photoCandidates.push('friedChicken', 'burger');
+    foodTypes.add('Grilled');
+    foodTypes.add('Light Meals');
+    tastes.add('Rich');
+    tastes.add('Mild');
+    illustration = 'grilled';
+    subtitle = 'Crispy fried chicken, fish & fries';
+  } else if (/burger|mcdonald|mos burger|five guys|shake shack|carl's|wendy|burger king|汉堡/.test(raw)) {
+    photoCandidates.push('burger', 'friedChicken');
     foodTypes.add('Grilled');
     foodTypes.add('Light Meals');
     tastes.add('Rich');
     tastes.add('Mild');
     illustration = 'grilled';
     subtitle = 'Burgers & quick Western plates';
-  } else if (/sushi|sashimi|omakase|chirashi|izakaya|genki|sushiro|itacho|ichiban|sakae|kuriya|sen-ryo|maki-san|donburi|don don/.test(raw)) {
-    photoCandidates.push('sushi', 'ramen');
+  } else if (/yoshinoya|sukiya|pepper lunch|tonkatsu|yayoi|katsu|donburi|gyudon|tendon|teriyaki|unagi|matsuya|ootoya|gozen|吉野家|食其家|丼/.test(raw)) {
+    photoCandidates.push('donburi', 'sushi');
+    foodTypes.add('Rice');
+    foodTypes.add('Grilled');
+    tastes.add('Rich');
+    tastes.add('Mild');
+    illustration = 'rice';
+    subtitle = 'Japanese donburi & rice sets';
+  } else if (/sushi|sashimi|omakase|chirashi|izakaya|genki|sushiro|itacho|ichiban|sakae|kuriya|sen-ryo|maki-san|don don/.test(raw)) {
+    photoCandidates.push('sushi', 'donburi');
     foodTypes.add('Seafood');
     foodTypes.add('Rice');
     foodTypes.add('Light Meals');
@@ -495,13 +513,27 @@ function classifyOpenPlace(
     tastes.add('Mild');
     illustration = 'light';
     subtitle = 'Vietnamese pho & fresh rolls';
-  } else if (/cafe|coffee|bakery|salad|toast|ya kun|fun toast|killiney|kaya|brunch|greendot|vegetarian|vegan|elemen|plain vanilla|paris baguette|delifrance/.test(raw) || amenity === 'cafe') {
+  } else if (/ya kun|toast box|fun toast|killiney|heavenly wang|wang cafe|kaya|kopi|nanyang old coffee|亚坤|土司工坊|咖椰/.test(raw)) {
+    photoCandidates.push('kayaToast', 'bakeryPastry');
+    foodTypes.add('Light Meals');
+    tastes.add('Light');
+    tastes.add('Mild');
+    illustration = 'light';
+    subtitle = 'Singapore kaya toast, soft eggs & kopi';
+  } else if (/plain vanilla|greendot|vegetarian|vegan|elemen|salad|brunch|grain bowl|poke|acai|素食/.test(raw)) {
     photoCandidates.push('cafeBrunch', 'light');
     foodTypes.add('Light Meals');
     tastes.add('Light');
     tastes.add('Mild');
     illustration = 'light';
-    subtitle = 'Light meals & cafe plates';
+    subtitle = 'Wholesome bowls & light brunch';
+  } else if (/subway|sandwich|coffee bean|paris baguette|delifrance|breadtalk|swee heng|cedele|patisserie|croissant|bakery|cafe|coffee|香啡缤|赛百味|面包/.test(raw) || amenity === 'cafe') {
+    photoCandidates.push('bakeryPastry', 'cafeBrunch');
+    foodTypes.add('Light Meals');
+    tastes.add('Light');
+    tastes.add('Mild');
+    illustration = 'light';
+    subtitle = 'Bakery sandwiches, pastries & coffee';
   } else if (/beef noodle|lenu|牛肉面|乐牛/.test(raw)) {
     photoCandidates.push('beefNoodles', 'noodles');
     foodTypes.add('Noodles');
@@ -753,7 +785,7 @@ export async function fetchLiveOpenStreetMapRestaurants(
   // Check sessionStorage cache for instant revisits in browser
   try {
     if (typeof sessionStorage !== 'undefined') {
-      const raw = sessionStorage.getItem(`nomsie_osm_v8_${cacheKey}`);
+      const raw = sessionStorage.getItem(`nomsie_osm_v9_${cacheKey}`);
       if (raw) {
         const parsed = JSON.parse(raw) as Restaurant[];
         if (Array.isArray(parsed) && parsed.length > 0) {
@@ -999,7 +1031,7 @@ export async function fetchLiveOpenStreetMapRestaurants(
   try {
     if (typeof sessionStorage !== 'undefined' && mapped.length > 0) {
       sessionStorage.setItem(
-        `nomsie_osm_v8_${cacheKey}`,
+        `nomsie_osm_v9_${cacheKey}`,
         JSON.stringify(mapped)
       );
     }

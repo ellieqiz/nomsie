@@ -475,7 +475,7 @@ const BASE_RESTAURANTS: Restaurant[] = [
     priceRangeLabel: 'S$7–10',
     summary: 'Easy everyday comfort with mee rebus, laksa, and kaya toast.',
     illustration: 'light',
-    photoUrl: FOOD_PHOTOS.cafeBrunch,
+    photoUrl: FOOD_PHOTOS.kayaToast,
     hours: 'Daily · 7:30 AM – 9:00 PM',
     openHour: 7.5,
     closeHour: 21,
@@ -520,7 +520,7 @@ const BASE_RESTAURANTS: Restaurant[] = [
         isPopular: true,
         isRecommended: true,
         illustration: 'light',
-        photoUrl: FOOD_PHOTOS.cafeBrunch,
+        photoUrl: FOOD_PHOTOS.kayaToast,
       },
     ],
   },
@@ -1333,13 +1333,13 @@ export function findMatchingRestaurants(
 
   // When a foodType filter is active, prefer a matching dish photo from the same restaurant if available
   const foodTypePhotoKeys: Record<FoodType, PhotoKey[]> = {
-    Rice: ['rice', 'chickenRice', 'friedRice', 'wokBox', 'roastDuck', 'bibimbap', 'curry'],
+    Rice: ['rice', 'chickenRice', 'donburi', 'friedRice', 'wokBox', 'roastDuck', 'bibimbap', 'curry'],
     Noodles: ['noodles', 'beefNoodles', 'prawnNoodles', 'fishballNoodles', 'chilliPanMee', 'ramen'],
     Soup: ['soup', 'bakKutTeh', 'hotpot', 'noodles', 'beefNoodles', 'prawnNoodles', 'ramen'],
     Hotpot: ['hotpot', 'bakKutTeh', 'soup'],
-    Grilled: ['grilled', 'westernGrill', 'burger', 'roastDuck', 'bibimbap'],
-    Seafood: ['sushi', 'grilled', 'seafood', 'prawnNoodles', 'soup'],
-    'Light Meals': ['light', 'cafeBrunch', 'dimsum', 'sushi'],
+    Grilled: ['grilled', 'westernGrill', 'friedChicken', 'burger', 'roastDuck', 'bibimbap'],
+    Seafood: ['sushi', 'grilled', 'seafood', 'prawnNoodles', 'friedChicken', 'soup'],
+    'Light Meals': ['light', 'cafeBrunch', 'kayaToast', 'bakeryPastry', 'dimsum', 'sushi'],
   };
 
   const allowedPhotoUrls: Set<string> | null =
@@ -1351,8 +1351,8 @@ export function findMatchingRestaurants(
         )
       : null;
 
-  return sorted.map((restaurant) => {
-    // Keep OSM and hawker results on their exact-cuisine photo or SVG FoodIllustration fallback
+  const aligned = sorted.map((restaurant) => {
+    // Keep OSM and hawker results on their exact matched photo
     if (restaurant.dataSource === 'osm' || restaurant.dataSource === 'datagov') {
       return restaurant;
     }
@@ -1372,6 +1372,40 @@ export function findMatchingRestaurants(
       ? { ...restaurant, photoUrl: matchingDishPhoto }
       : restaurant;
   });
+
+  // Interleave OSM results within the same distance band so identical food photos never stack back-to-back
+  const curatedAndHawker = aligned.filter((r) => r.dataSource !== 'osm');
+  const osmItems = aligned.filter((r) => r.dataSource === 'osm');
+  if (osmItems.length <= 2) return aligned;
+
+  const interleavedOsm: Restaurant[] = [];
+  const osmPool = [...osmItems];
+  while (osmPool.length > 0) {
+    const prevPhoto = interleavedOsm[interleavedOsm.length - 1]?.photoUrl;
+    const prev2Photo = interleavedOsm[interleavedOsm.length - 2]?.photoUrl;
+    const firstDist = getRestaurantDistanceM(osmPool[0], selectedLoc?.id ?? null);
+
+    // Prefer a restaurant within 150m of the closest remaining one whose photo differs from the last two cards
+    let pickIdx = osmPool.findIndex((candidate) => {
+      const d = getRestaurantDistanceM(candidate, selectedLoc?.id ?? null);
+      return (
+        d - firstDist <= 150 &&
+        candidate.photoUrl !== prevPhoto &&
+        candidate.photoUrl !== prev2Photo
+      );
+    });
+    if (pickIdx === -1) {
+      pickIdx = osmPool.findIndex((candidate) => {
+        const d = getRestaurantDistanceM(candidate, selectedLoc?.id ?? null);
+        return d - firstDist <= 150 && candidate.photoUrl !== prevPhoto;
+      });
+    }
+    if (pickIdx === -1) pickIdx = 0;
+
+    interleavedOsm.push(osmPool.splice(pickIdx, 1)[0]);
+  }
+
+  return [...curatedAndHawker, ...interleavedOsm];
 }
 
 /**
