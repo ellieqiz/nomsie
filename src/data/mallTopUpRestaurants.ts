@@ -499,61 +499,7 @@ export const MALL_TOP_UP_RESTAURANTS: Restaurant[] = [
     ],
   },
 
-  // ION ORCHARD — Crystal Jade La Mian, Itacho Sushi, Jinjja Chicken, Plain Vanilla
-  {
-    id: 'plain-vanilla-ion',
-    name: 'Plain Vanilla Bistro',
-    shortName: 'Plain Vanilla',
-    subtitle: 'Warm grain bowls, sourdough & light brunch',
-    locationId: 'ion-orchard',
-    mallName: 'ION Orchard',
-    unit: '#B1-39',
-    baseDistanceM: 200,
-    cuisines: ['Western'],
-    foodTypes: ['Light Meals', 'Grilled', 'Rice'],
-    tastes: ['Light', 'Mild'],
-    budgetTiers: ['S$15–20'],
-    startingPrice: 16.0,
-    priceRangeLabel: 'S$16–20',
-    summary: 'Calm, bright bistro serving roasted-vegetable grain bowls, toasted sourdough, and light mains.',
-    illustration: 'light',
-    photoUrl: FOOD_PHOTOS.cafeBrunch,
-    photoCrop: 'center',
-    hours: 'Daily · 10:00 AM – 9:30 PM',
-    openHour: 10,
-    closeHour: 21.5,
-    dietaryTags: ['Vegetarian options'],
-    rating: 4.6,
-    reviewCount: 385,
-    walkNote: 'Basement 1, quiet corner near the Orchard entrance.',
-    reviews: [
-      {
-        author: 'valerie.c',
-        rating: 5,
-        note: 'Peaceful spot for a light wholesome grain bowl and flat white.',
-        date: '3 days ago',
-      },
-    ],
-    menuCategories: ['Wholesome Bowls & Plates'],
-    dishes: [
-      {
-        id: 'pv-ion-bowl',
-        name: 'Herb-Roasted Chicken & Farro Grain Bowl',
-        category: 'Wholesome Bowls & Plates',
-        price: 17.5,
-        priceLabel: 'S$17.50',
-        description: 'Warm nutty farro, roasted squash, charred broccolini, avocado, and lemon-herb chicken.',
-        foodTypes: ['Light Meals', 'Grilled', 'Rice'],
-        tastes: ['Light', 'Mild'],
-        isPopular: true,
-        isRecommended: true,
-        illustration: 'light',
-        photoUrl: FOOD_PHOTOS.cafeBrunch,
-      },
-    ],
-  },
-
-  // PLAZA SINGAPURA — Sushiro, Seorae, Five Guys
+  // PLAZA SINGAPURA — Seorae, Five Guys
   {
     id: 'seorae-plaza',
     name: 'Seorae Korean Charcoal BBQ',

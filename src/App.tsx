@@ -120,7 +120,7 @@ export default function App() {
   const currentScreen = screenStack[screenStack.length - 1];
   const activeLocation = useMemo(() => getActiveLocation(filters), [filters]);
 
-  // Fetch real individual Singapore restaurants (OpenStreetMap) + official hawker centres (Data.gov.sg)
+  // Fetch official hawker centres (Data.gov.sg) always; fetch OpenStreetMap only for custom locations outside the 10 curated malls
   useEffect(() => {
     if (!activeLocation) {
       setLiveRestaurants([]);
@@ -128,15 +128,21 @@ export default function App() {
       return;
     }
 
-    const controller = new AbortController();
     const nearbyHawkers = getNearbyOfficialHawkerCentres(activeLocation, 1200);
     setLiveRestaurants(nearbyHawkers);
+
+    // For the 10 curated malls, rely on our verified curated catalog + official Data.gov.sg hawker centres (no stale OSM entries)
+    if (!activeLocation.isCustom) {
+      setIsLoadingLive(false);
+      return;
+    }
+
+    const controller = new AbortController();
     setIsLoadingLive(true);
 
-    const osmRadiusM = activeLocation.isCustom ? 950 : 650;
     fetchLiveOpenStreetMapRestaurants(
       activeLocation,
-      osmRadiusM,
+      950,
       controller.signal
     )
       .then((osmPlaces) => {
@@ -146,7 +152,7 @@ export default function App() {
         );
       })
       .catch(() => {
-        // Keep official Data.gov.sg hawker centres + curated mall restaurants silently on network error
+        // Keep official Data.gov.sg hawker centres silently on network error
       })
       .finally(() => {
         if (!controller.signal.aborted) {
@@ -155,7 +161,7 @@ export default function App() {
       });
 
     return () => controller.abort();
-  }, [activeLocation?.id, activeLocation?.lat, activeLocation?.lng]);
+  }, [activeLocation?.id, activeLocation?.lat, activeLocation?.lng, activeLocation?.isCustom]);
 
   useEffect(() => {
     try {

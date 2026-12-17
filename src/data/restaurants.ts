@@ -3,6 +3,7 @@ import { getDataSourceSortRank } from '../services/openSingaporeData';
 import { MORE_RESTAURANTS } from './moreRestaurants';
 import { MALL_TOP_UP_RESTAURANTS } from './mallTopUpRestaurants';
 import { FOOD_COURT_STALLS } from './foodCourtStalls';
+import { EXPANDED_MALL_RESTAURANTS } from './expandedMallRestaurants';
 import type {
   BudgetTier,
   CuisineStyle,
@@ -607,144 +608,9 @@ const BASE_RESTAURANTS: Restaurant[] = [
       },
     ],
   },
-  {
-    id: 'beauty-in-the-pot-jem',
-    name: 'Beauty in The Pot 美滋锅',
-    shortName: 'Beauty in The Pot',
-    subtitle: 'Nourishing collagen hotpot',
-    locationId: 'westgate',
-    mallName: 'Westgate',
-    unit: '#03-10',
-    baseDistanceM: 280,
-    cuisines: ['Chinese'],
-    foodTypes: ['Hotpot', 'Soup', 'Seafood'],
-    tastes: ['Rich', 'Mild', 'Spicy'],
-    budgetTiers: ['S$20+'],
-    startingPrice: 28.0,
-    priceRangeLabel: 'S$28+',
-    summary: 'Signature collagen and herbal spicy hotpot with handmade pastes.',
-    illustration: 'hotpot',
-    photoUrl: FOOD_PHOTOS.hotpot,
-    hours: 'Daily · 11:30 AM – 11:00 PM',
-    openHour: 11.5,
-    closeHour: 23,
-    dietaryTags: ['Vegetarian options'],
-    rating: 4.7,
-    reviewCount: 612,
-    walkNote: 'Level 3, Westgate dining wing.',
-    reviews: [
-      {
-        author: 'Melissa K.',
-        rating: 5,
-        note: 'Collagen broth and ebiko prawn paste are worth every visit.',
-        date: '5 days ago',
-      },
-    ],
-    menuCategories: ['Hotpot Broths', 'Seafood & Pastes'],
-    dishes: [
-      {
-        id: 'bitp-collagen',
-        name: 'Beauty Collagen Twin Pot Set',
-        category: 'Hotpot Broths',
-        price: 28.0,
-        priceLabel: 'S$28.00',
-        description:
-          'Rich collagen broth paired with spicy nourishing mala herbal pot.',
-        foodTypes: ['Hotpot', 'Soup'],
-        tastes: ['Rich', 'Spicy'],
-        isPopular: true,
-        isRecommended: true,
-        illustration: 'hotpot',
-        photoUrl: FOOD_PHOTOS.hotpot,
-      },
-      {
-        id: 'bitp-prawn',
-        name: 'Signature Ebiko Prawn Paste Platter',
-        category: 'Seafood & Pastes',
-        price: 24.5,
-        priceLabel: 'S$24.50',
-        description:
-          'Hand-minced fresh prawn paste folded with crisp flying fish roe for simmering.',
-        foodTypes: ['Hotpot', 'Seafood'],
-        tastes: ['Mild', 'Rich'],
-        isPopular: true,
-        isRecommended: true,
-        illustration: 'seafood',
-        photoUrl: FOOD_PHOTOS.hotpot,
-      },
-    ],
-  },
-
   // =========================================================================
   // CENTRAL — BUGIS JUNCTION, ION ORCHARD & PLAZA SINGAPURA
   // =========================================================================
-  {
-    id: 'so-pho-orchard',
-    name: 'So Pho',
-    shortName: 'So Pho',
-    subtitle: 'Halal Vietnamese noodles & fresh rolls',
-    locationId: 'ion-orchard',
-    mallName: 'ION Orchard',
-    unit: '#B3-19',
-    baseDistanceM: 210,
-    cuisines: ['Vietnamese'],
-    foodTypes: ['Noodles', 'Soup', 'Light Meals', 'Rice'],
-    tastes: ['Light', 'Mild', 'Spicy'],
-    budgetTiers: ['S$10–15'],
-    startingPrice: 12.2,
-    priceRangeLabel: 'S$12–15',
-    summary: 'Light pho bowls, summer rolls, and grilled lemongrass rice plates.',
-    illustration: 'light',
-    photoUrl: FOOD_PHOTOS.light,
-    hours: 'Daily · 11:00 AM – 9:45 PM',
-    openHour: 11,
-    closeHour: 21.75,
-    dietaryTags: ['Halal-certified', 'Vegetarian options'],
-    rating: 4.4,
-    reviewCount: 380,
-    walkNote: 'Basement 3, direct MRT concourse level.',
-    reviews: [
-      {
-        author: 'Darren F.',
-        rating: 4.5,
-        note: 'Refreshing summer rolls and crisp light pho after shopping.',
-        date: '4 days ago',
-      },
-    ],
-    menuCategories: ['Pho & Soup', 'Light Meals', 'Rice Plates'],
-    dishes: [
-      {
-        id: 'sp-pho',
-        name: 'Sliced Beef & Brisket Pho',
-        category: 'Pho & Soup',
-        price: 13.5,
-        priceLabel: 'S$13.50',
-        description:
-          'Clear aromatic Vietnamese noodle soup with tender brisket and fresh herbs.',
-        foodTypes: ['Noodles', 'Soup'],
-        tastes: ['Light', 'Mild'],
-        isPopular: true,
-        isRecommended: true,
-        illustration: 'noodles',
-        photoUrl: FOOD_PHOTOS.light,
-      },
-      {
-        id: 'sp-rolls',
-        name: 'Prawn & Mango Summer Rolls Set',
-        category: 'Light Meals',
-        price: 12.2,
-        priceLabel: 'S$12.20',
-        description:
-          'Translucent rice paper rolls filled with poached prawns, vermicelli, and sweet mango.',
-        foodTypes: ['Light Meals', 'Seafood'],
-        tastes: ['Light', 'Mild'],
-        isPopular: true,
-        isRecommended: true,
-        illustration: 'light',
-        photoUrl: FOOD_PHOTOS.light,
-      },
-    ],
-  },
   {
     id: 'violet-oon-ion',
     name: 'Violet Oon Kitchen',
@@ -1098,6 +964,7 @@ const RAW_RESTAURANTS: Restaurant[] = [
   ...MORE_RESTAURANTS,
   ...MALL_TOP_UP_RESTAURANTS,
   ...FOOD_COURT_STALLS,
+  ...EXPANDED_MALL_RESTAURANTS,
 ];
 
 export const RESTAURANTS: Restaurant[] = RAW_RESTAURANTS;

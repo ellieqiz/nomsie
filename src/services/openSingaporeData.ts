@@ -1,5 +1,8 @@
 import { FOOD_PHOTOS } from '../components/FoodPhoto';
-import { CLOSED_PLACE_BLOCKLIST } from '../data/closedBlocklist';
+import {
+  CLOSED_OUTLETS_BY_LOCATION,
+  CLOSED_PLACE_BLOCKLIST,
+} from '../data/closedBlocklist';
 import { SG_HAWKER_CENTRES } from '../data/hawkerCentresSg';
 import type {
   BudgetTier,
@@ -102,10 +105,16 @@ function getExactCuisinePhotoUrl(osmCuisine: string): string {
   return '';
 }
 
-function isBlocklistedPlaceName(name: string): boolean {
-  if (CLOSED_PLACE_BLOCKLIST.length === 0) return false;
+function isBlocklistedPlaceName(name: string, locationId?: string): boolean {
   const normalized = name.trim().toLowerCase();
-  return CLOSED_PLACE_BLOCKLIST.some((entry) => {
+  if (!normalized) return false;
+
+  const mallSpecific = locationId
+    ? CLOSED_OUTLETS_BY_LOCATION[locationId] ?? []
+    : [];
+  const entries = [...CLOSED_PLACE_BLOCKLIST, ...mallSpecific];
+
+  return entries.some((entry) => {
     const target = entry.trim().toLowerCase();
     return target.length > 0 && normalized.includes(target);
   });
@@ -785,12 +794,12 @@ export async function fetchLiveOpenStreetMapRestaurants(
   // Check sessionStorage cache for instant revisits in browser
   try {
     if (typeof sessionStorage !== 'undefined') {
-      const raw = sessionStorage.getItem(`nomsie_osm_v9_${cacheKey}`);
+      const raw = sessionStorage.getItem(`nomsie_osm_v11_${cacheKey}`);
       if (raw) {
         const parsed = JSON.parse(raw) as Restaurant[];
         if (Array.isArray(parsed) && parsed.length > 0) {
           const filtered = parsed.filter(
-            (r) => !isBlocklistedPlaceName(r.shortName || r.name)
+            (r) => !isBlocklistedPlaceName(r.shortName || r.name, hub.id)
           );
           osmCache.set(cacheKey, filtered);
           return filtered.map((r) => ({ ...r, locationId: hub.id }));
@@ -887,7 +896,7 @@ export async function fetchLiveOpenStreetMapRestaurants(
     ) {
       continue;
     }
-    if (isBlocklistedPlaceName(item.name)) continue;
+    if (isBlocklistedPlaceName(item.name, hub.id)) continue;
 
     const normName = item.name.toLowerCase().replace(/[^a-z0-9]/g, '');
     if (!normName || seenNames.has(normName)) continue;
@@ -1031,7 +1040,7 @@ export async function fetchLiveOpenStreetMapRestaurants(
   try {
     if (typeof sessionStorage !== 'undefined' && mapped.length > 0) {
       sessionStorage.setItem(
-        `nomsie_osm_v9_${cacheKey}`,
+        `nomsie_osm_v11_${cacheKey}`,
         JSON.stringify(mapped)
       );
     }
