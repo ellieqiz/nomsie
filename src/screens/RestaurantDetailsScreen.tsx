@@ -3,6 +3,7 @@ import {
   BookOpen,
   Check,
   ChevronLeft,
+  ChevronRight,
   Clock,
   Copy,
   ExternalLink,
@@ -56,11 +57,13 @@ export function RestaurantDetailsScreen({
     tr,
     labelOpenStatus,
     labelDietaryTag,
+    labelTaste,
     displayMall,
     displayRestaurantName,
     displayRestaurantSubtitle,
     displayRestaurantSummary,
     displayDishName,
+    displayDishDescription,
     displayPriceLabel,
     displayHours,
   } = useLanguage();
@@ -193,28 +196,18 @@ export function RestaurantDetailsScreen({
                 : `${displayMall(restaurant.mallName)} · ${restaurant.unit}`}
             </p>
             <p className="text-sm font-semibold text-[#332B2B] tabular-nums pt-1">
-              {isOpenData
-                ? restaurant.dataSource === 'datagov'
-                  ? tr('Typical hawker meals Under S$10', '小贩中心人均 S$10 以下')
-                  : tr(
-                      `Typical meal ${restaurant.priceRangeLabel}`,
-                      `人均参考 ${displayPriceLabel(restaurant.priceRangeLabel)}`
-                    )
+              {isOpenData && restaurant.dataSource === 'datagov'
+                ? tr('Typical hawker meals ≤ $10', '小贩中心人均 ≤ $10')
                 : tr(
-                    `Online menu prices from S$${restaurant.startingPrice.toFixed(2)}`,
-                    `线上参考起价 S$${restaurant.startingPrice.toFixed(2)}`
+                    `Typical spend ${displayPriceLabel(restaurant.priceRangeLabel)}`,
+                    `人均参考 ${displayPriceLabel(restaurant.priceRangeLabel)}`
                   )}
             </p>
             <p className="text-[11px] text-[#8C8080]">
-              {isOpenData
-                ? tr(
-                    'Illustration photo matched by cuisine · Open Google Maps for live menu & reviews.',
-                    '配图按菜系匹配 · 实时菜单与评分请点击下方 Google Maps 查看。'
-                  )
-                : tr(
-                    'Dine-in prices and availability may differ.',
-                    '堂食价格及供应情况请以门店实际为准。'
-                  )}
+              {tr(
+                'Indicative budget range · Check Google Maps for the latest in-store menu & prices.',
+                '以上为人均预算参考 · 门店实时菜单与具体单价请点击下方 Google Maps 查看。'
+              )}
             </p>
           </div>
 
@@ -498,14 +491,17 @@ export function RestaurantDetailsScreen({
                         <div className="text-sm font-semibold text-[#332B2B] truncate">
                           {displayDishName(dish)}
                         </div>
-                        <div className="text-[11px] text-[#8C8080] mt-0.5">
-                          {tr('Online listing price', '线上参考价')}
+                        <div className="text-xs text-[#766B6B] mt-0.5 line-clamp-1">
+                          {displayDishDescription(dish)}
                         </div>
+                        {dish.tastes.length > 0 && (
+                          <div className="text-[11px] text-[#8C8080] mt-0.5">
+                            {dish.tastes.map(labelTaste).join(' · ')}
+                          </div>
+                        )}
                       </div>
                     </div>
-                    <span className="text-xs sm:text-sm font-semibold text-[#332B2B] tabular-nums shrink-0">
-                      {displayPriceLabel(dish.priceLabel)}
-                    </span>
+                    <ChevronRight className="w-4 h-4 text-[#9E9393] shrink-0" />
                   </button>
                 ))}
               </div>

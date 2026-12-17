@@ -851,13 +851,14 @@ export function getDisplayPriceLabel(
   priceLabel: string,
   lang: 'en' | 'zh'
 ): string {
-  if (lang !== 'zh') return priceLabel;
-  if (/^under\s+s\$10$/i.test(priceLabel)) return 'S$10 以下';
-  if (/^see live menu$/i.test(priceLabel)) return '查看实时菜单';
-  if (/^est\.\s*/i.test(priceLabel)) {
-    return priceLabel.replace(/^est\.\s*/i, '约 ');
+  const clean = priceLabel.replace(/S\$/g, '$');
+  if (lang !== 'zh') return clean;
+  if (/^under\s+\$10$/i.test(clean)) return '≤ $10';
+  if (/^see live menu$/i.test(clean)) return '查看实时菜单';
+  if (/^est\.\s*/i.test(clean)) {
+    return clean.replace(/^est\.\s*/i, '约 ');
   }
-  return priceLabel;
+  return clean;
 }
 
 export function getDisplayHours(hours: string, lang: 'en' | 'zh'): string {

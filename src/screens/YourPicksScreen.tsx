@@ -239,14 +239,14 @@ export function YourPicksScreen({
             <p className="text-xs sm:text-[13px] font-semibold text-[#332B2B] tabular-nums pt-0.5">
               {isTopPickOpenData
                 ? topPick.dataSource === 'datagov'
-                  ? tr('Official Data.gov.sg · Under S$10', '新加坡官方小贩中心 · S$10 以下')
+                  ? tr('Official Data.gov.sg · ≤ $10', '新加坡官方小贩中心 · ≤ $10')
                   : tr(
-                      `Live OpenStreetMap · ${topPick.priceRangeLabel}`,
+                      `Live OpenStreetMap · ${displayPriceLabel(topPick.priceRangeLabel)}`,
                       `实时地图门店 · ${displayPriceLabel(topPick.priceRangeLabel)}`
                     )
                 : tr(
-                    `Online menu from S$${topPick.startingPrice.toFixed(2)}`,
-                    `参考起价 S$${topPick.startingPrice.toFixed(2)}`
+                    `Typical spend ${displayPriceLabel(topPick.priceRangeLabel)}`,
+                    `人均参考 ${displayPriceLabel(topPick.priceRangeLabel)}`
                   )}
               {topPick.dietaryTags && topPick.dietaryTags.length > 0 && (
                 <span className="font-normal text-[#766B6B]">

@@ -55,7 +55,11 @@ export function FullMenuScreen({
           {tr('Signature Dishes', '招牌菜精选')}
         </h1>
         <p className="mt-1 text-sm text-[#766B6B]">
-          {displayRestaurantName(restaurant)} · {displayMall(restaurant.mallName)} · {tr('Selected highlights', '精选推荐菜')}
+          {displayRestaurantName(restaurant)} · {displayMall(restaurant.mallName)} ·{' '}
+          {tr(
+            `Typical spend ${displayPriceLabel(restaurant.priceRangeLabel)}`,
+            `人均参考 ${displayPriceLabel(restaurant.priceRangeLabel)}`
+          )}
         </p>
       </div>
 
@@ -132,22 +136,19 @@ export function FullMenuScreen({
                           <div className="text-sm font-semibold text-[#332B2B]">
                             {displayDishName(dish)}
                           </div>
-                          <div className="inline-flex items-center gap-1 text-xs text-[#8C8080] mt-0.5">
-                            <span>
-                              {isExpanded
-                                ? tr('Hide dish details', '收起菜品介绍')
-                                : tr('View dish details', '查看菜品介绍')}
-                            </span>
-                            {isExpanded ? (
-                              <ChevronUp className="w-3.5 h-3.5" />
-                            ) : (
-                              <ChevronDown className="w-3.5 h-3.5" />
-                            )}
+                          <div className="text-xs text-[#8C8080] mt-0.5">
+                            {dish.tastes.length > 0
+                              ? dish.tastes.map(labelTaste).join(' · ')
+                              : tr('Signature highlight', '招牌推荐')}
                           </div>
                         </div>
 
-                        <span className="text-sm font-semibold text-[#332B2B] tabular-nums shrink-0">
-                          {displayPriceLabel(dish.priceLabel)}
+                        <span className="inline-flex items-center gap-1 text-xs font-medium text-[#766B6B] shrink-0">
+                          {isExpanded ? (
+                            <ChevronUp className="w-4 h-4" />
+                          ) : (
+                            <ChevronDown className="w-4 h-4" />
+                          )}
                         </span>
                       </button>
 

@@ -22,6 +22,7 @@ export function DishRecommendationsScreen({
 }: DishRecommendationsScreenProps) {
   const {
     tr,
+    labelTaste,
     displayRestaurantName,
     displayDishName,
     displayDishDescription,
@@ -67,8 +68,8 @@ export function DishRecommendationsScreen({
         </h1>
         <p className="mt-1 text-sm text-[#766B6B]">
           {tr(
-            `Recommended dishes at ${displayRestaurantName(restaurant)}.`,
-            `${displayRestaurantName(restaurant)} 为你挑选的推荐菜品。`
+            `Recommended dishes at ${displayRestaurantName(restaurant)} · Typical spend ${displayPriceLabel(restaurant.priceRangeLabel)}.`,
+            `${displayRestaurantName(restaurant)} 招牌推荐 · 人均参考 ${displayPriceLabel(restaurant.priceRangeLabel)}。`
           )}
         </p>
       </div>
@@ -104,9 +105,11 @@ export function DishRecommendationsScreen({
                 <div className="text-sm sm:text-[15px] font-semibold text-[#332B2B] leading-snug">
                   {displayDishName(dish)}
                 </div>
-                <div className="text-xs font-semibold text-[#5C5252] tabular-nums mt-0.5">
-                  {displayPriceLabel(dish.priceLabel)}
-                </div>
+                {dish.tastes.length > 0 && (
+                  <div className="text-[11px] font-medium text-[#8C8080] mt-0.5">
+                    {dish.tastes.map(labelTaste).join(' · ')}
+                  </div>
+                )}
                 <p className="text-xs text-[#766B6B] mt-1.5 leading-relaxed line-clamp-2">
                   {displayDishDescription(dish)}
                 </p>
@@ -134,6 +137,10 @@ export function DishRecommendationsScreen({
       >
         {tr('I’ve Decided!', '就点这道！')}
       </button>
+
+      <p className="mt-3 text-center text-[11px] text-[#9E9393]">
+        {tr('Photos are for reference only.', '图片仅供参考，请以门店实物为准。')}
+      </p>
     </div>
   );
 }

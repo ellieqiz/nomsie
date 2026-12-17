@@ -400,9 +400,7 @@ export default function App() {
   const handleSelectBudget = (b: BudgetTier) => {
     setFilters((prev) => ({
       ...prev,
-      budgets: prev.budgets.includes(b)
-        ? prev.budgets.filter((item) => item !== b)
-        : [...prev.budgets, b],
+      budgets: prev.budgets.includes(b) ? [] : [b],
     }));
   };
 
@@ -524,7 +522,7 @@ export default function App() {
       dishId: dish.id,
       dishName: dish.name,
       mallName: restaurant.mallName,
-      priceLabel: dish.priceLabel,
+      priceLabel: restaurant.priceRangeLabel,
       illustration: dish.illustration,
       photoUrl: dish.photoUrl ?? restaurant.photoUrl,
       photoCrop: dish.photoCrop ?? restaurant.photoCrop,
@@ -545,13 +543,11 @@ export default function App() {
       runSearchWithFilters({ ...filters, budgets: [] }, true);
       return;
     }
-    const highestIdx = Math.max(
-      ...filters.budgets.map((b) => BUDGET_TIERS.indexOf(b))
-    );
-    const nextBudgets =
-      highestIdx >= 0 && highestIdx < BUDGET_TIERS.length - 1
-        ? [...filters.budgets, BUDGET_TIERS[highestIdx + 1]]
-        : [];
+    const current = filters.budgets[0];
+    let nextBudgets: BudgetTier[] = [];
+    if (current === 'Under S$10') nextBudgets = ['S$10–15'];
+    else if (current === 'S$10–15') nextBudgets = ['S$15–20'];
+    else nextBudgets = [];
     runSearchWithFilters({ ...filters, budgets: nextBudgets }, true);
   };
 

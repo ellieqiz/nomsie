@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { IllustrationKind, PhotoCrop } from '../types';
+import { useLanguage } from '../i18n/LanguageContext';
 import { FoodIllustration } from './FoodIllustration';
 
 export const FOOD_PHOTOS = {
@@ -45,6 +46,7 @@ interface FoodPhotoProps {
   crop?: PhotoCrop;
   className?: string;
   fallbackSize?: 'sm' | 'md' | 'lg';
+  showReferenceNote?: boolean;
 }
 
 export function FoodPhoto({
@@ -54,9 +56,12 @@ export function FoodPhoto({
   crop = 'center',
   className = '',
   fallbackSize = 'md',
+  showReferenceNote,
 }: FoodPhotoProps) {
+  const { tr } = useLanguage();
   const [failed, setFailed] = useState(false);
   const resolvedSrc = src ?? '';
+  const shouldShowNote = showReferenceNote ?? fallbackSize === 'lg';
 
   const objectPos =
     crop === 'left'
@@ -87,6 +92,11 @@ export function FoodPhoto({
         onError={() => setFailed(true)}
         className={`w-full h-full object-cover ${objectPos} transition-opacity duration-200`}
       />
+      {shouldShowNote && (
+        <span className="pointer-events-none absolute bottom-2.5 right-2.5 px-2 py-0.5 rounded bg-[#332B2B]/55 backdrop-blur-[2px] text-[10px] font-medium tracking-wide text-[#FFFBF2]/95">
+          {tr('Photo for reference', '图片仅供参考')}
+        </span>
+      )}
     </div>
   );
 }

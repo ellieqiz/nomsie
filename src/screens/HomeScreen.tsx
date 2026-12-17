@@ -168,17 +168,12 @@ export function HomeScreen({
 
         {/* 03 WHAT'S YOUR BUDGET? */}
         <section aria-labelledby="section-budget">
-          <div className="flex items-baseline justify-between gap-2 mb-3">
-            <h2
-              id="section-budget"
-              className="text-[11px] font-semibold tracking-[0.06em] uppercase text-[#766B6B]"
-            >
-              {tr('03 What’s your budget?', '03 预算大概多少？')}
-            </h2>
-            <span className="text-[11px] text-[#9E9393]">
-              {tr('Pick one or more', '可多选')}
-            </span>
-          </div>
+          <h2
+            id="section-budget"
+            className="text-[11px] font-semibold tracking-[0.06em] uppercase text-[#766B6B] mb-3"
+          >
+            {tr('03 What’s your budget?', '03 预算大概多少？')}
+          </h2>
 
           <div className="grid grid-cols-2 gap-2.5">
             {BUDGET_TIERS.map((tier) => {

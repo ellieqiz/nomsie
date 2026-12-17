@@ -1176,8 +1176,23 @@ export function findMatchingRestaurants(
     }
 
     if (filters.budgets.length > 0) {
+      const allowedTiers = new Set<BudgetTier>();
+      for (const b of filters.budgets) {
+        if (b === 'Under S$10') {
+          allowedTiers.add('Under S$10');
+        } else if (b === 'S$10–15') {
+          allowedTiers.add('Under S$10');
+          allowedTiers.add('S$10–15');
+        } else if (b === 'S$15–20') {
+          allowedTiers.add('Under S$10');
+          allowedTiers.add('S$10–15');
+          allowedTiers.add('S$15–20');
+        } else {
+          allowedTiers.add('S$20+');
+        }
+      }
       const budgetMatch = restaurant.budgetTiers.some((tier) =>
-        filters.budgets.includes(tier)
+        allowedTiers.has(tier)
       );
       if (!budgetMatch) {
         return false;

@@ -91,8 +91,8 @@ export function DecisionConfirmedScreen({
             </div>
             <div className="text-xs text-[#8C8080] tabular-nums pt-0.5">
               {tr(
-                `Online price ${dish.priceLabel}`,
-                `参考价 ${displayPriceLabel(dish.priceLabel)}`
+                `Typical spend ${displayPriceLabel(restaurant.priceRangeLabel)}`,
+                `人均参考 ${displayPriceLabel(restaurant.priceRangeLabel)}`
               )}
             </div>
           </div>

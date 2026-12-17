@@ -70,11 +70,18 @@ const CUISINE_ZH: Record<CuisineStyle, string> = {
   Western: '西餐',
 };
 
+const BUDGET_EN: Record<BudgetTier, string> = {
+  'Under S$10': '≤ $10',
+  'S$10–15': '≤ $15',
+  'S$15–20': '≤ $20',
+  'S$20+': '> $20',
+};
+
 const BUDGET_ZH: Record<BudgetTier, string> = {
-  'Under S$10': 'S$10 以下',
-  'S$10–15': 'S$10–15',
-  'S$15–20': 'S$15–20',
-  'S$20+': 'S$20 以上',
+  'Under S$10': '≤ $10',
+  'S$10–15': '≤ $15',
+  'S$15–20': '≤ $20',
+  'S$20+': '> $20',
 };
 
 const DIETARY_TAG_ZH: Record<string, string> = {
@@ -140,7 +147,8 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     labelFoodType: (ft) => (lang === 'zh' ? FOOD_TYPE_ZH[ft] ?? ft : ft),
     labelTaste: (t) => (lang === 'zh' ? TASTE_ZH[t] ?? t : t),
     labelCuisine: (c) => (lang === 'zh' ? CUISINE_ZH[c] ?? c : c),
-    labelBudget: (b) => (lang === 'zh' ? BUDGET_ZH[b] ?? b : b),
+    labelBudget: (b) =>
+      lang === 'zh' ? BUDGET_ZH[b] ?? b : BUDGET_EN[b] ?? b,
     labelOpenStatus: (label) => {
       if (lang !== 'zh') return label;
       if (label === 'Open now') return '营业中';

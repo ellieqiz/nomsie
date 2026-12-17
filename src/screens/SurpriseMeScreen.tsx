@@ -25,6 +25,7 @@ export function SurpriseMeScreen({
     displayRestaurantName,
     displayRestaurantSubtitle,
     displayDishName,
+    displayPriceLabel,
   } = useLanguage();
   const [rolling, setRolling] = useState(false);
 
@@ -109,12 +110,12 @@ export function SurpriseMeScreen({
           <p className="text-xs text-[#766B6B] tabular-nums pt-0.5">
             {displayMall(restaurant.mallName)} ·{' '}
             {restaurant.dataSource === 'datagov'
-              ? tr('Official Data.gov.sg · Under S$10', '官方小贩中心 · S$10 以下')
+              ? tr('Official Data.gov.sg · ≤ $10', '官方小贩中心 · ≤ $10')
               : restaurant.dataSource === 'osm'
                 ? tr('Live OpenStreetMap', '实时地图门店')
                 : tr(
-                    `Online price ${featuredDish.priceLabel}`,
-                    `参考价 ${featuredDish.priceLabel}`
+                    `Typical spend ${displayPriceLabel(restaurant.priceRangeLabel)}`,
+                    `人均参考 ${displayPriceLabel(restaurant.priceRangeLabel)}`
                   )}
           </p>
         </div>

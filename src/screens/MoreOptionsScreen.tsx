@@ -124,6 +124,10 @@ export function MoreOptionsScreen({
         >
           {tr('Back to Your Picks', '返回精选推荐')}
         </button>
+
+        <p className="pt-2 text-center text-[11px] text-[#9E9393]">
+          {tr('Photos are for reference only.', '图片仅供参考，请以门店实物为准。')}
+        </p>
       </div>
     </div>
   );
