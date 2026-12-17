@@ -1087,12 +1087,30 @@ function normalizeRestaurantName(name: string): string {
   return name.toLowerCase().replace(/[^a-z0-9]/g, '');
 }
 
+export interface SearchSortOptions {
+  seed?: number;
+  recentRestaurantIds?: string[];
+}
+
+function seededHash(input: string, seed: number): number {
+  let h = (seed ^ 0x811c9dc5) >>> 0;
+  for (let i = 0; i < input.length; i += 1) {
+    h ^= input.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  h ^= h >>> 16;
+  h = Math.imul(h, 0x7feb352d) >>> 0;
+  h ^= h >>> 15;
+  return h >>> 0;
+}
+
 /**
  * Filters & ranks curated + live OpenStreetMap + Data.gov.sg restaurants strictly for the chosen location.
  */
 export function findMatchingRestaurants(
   filters: SearchFilters,
-  liveRestaurants: Restaurant[] = []
+  liveRestaurants: Restaurant[] = [],
+  options: SearchSortOptions = {}
 ): Restaurant[] {
   const selectedLoc = getActiveLocation(filters);
 
@@ -1183,6 +1201,9 @@ export function findMatchingRestaurants(
     return 1;
   };
 
+  const recentSet = new Set(options.recentRestaurantIds ?? []);
+  const seed = options.seed;
+
   const sorted = [...filtered].sort((a, b) => {
     const rankA = getDataSourceSortRank(a);
     const rankB = getDataSourceSortRank(b);
@@ -1192,8 +1213,23 @@ export function findMatchingRestaurants(
     const primaryB = getPrimaryFoodTypeRank(b);
     if (primaryA !== primaryB) return primaryA - primaryB;
 
+    // Gently push recently chosen restaurants down so fresh picks lead
+    const recentA = recentSet.has(a.id) ? 1 : 0;
+    const recentB = recentSet.has(b.id) ? 1 : 0;
+    if (recentA !== recentB) return recentA - recentB;
+
     const distA = getRestaurantDistanceM(a, selectedLoc?.id ?? null);
     const distB = getRestaurantDistanceM(b, selectedLoc?.id ?? null);
+
+    // Within the same mall / immediate ~350m band, gently shuffle using the per-search seed
+    if (seed !== undefined) {
+      const bandA = Math.floor(distA / 350);
+      const bandB = Math.floor(distB / 350);
+      if (bandA !== bandB) return bandA - bandB;
+      const hashDiff = seededHash(a.id, seed) - seededHash(b.id, seed);
+      if (hashDiff !== 0) return hashDiff;
+    }
+
     if (distA !== distB) return distA - distB;
     return b.rating - a.rating;
   });

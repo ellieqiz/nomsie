@@ -116,6 +116,9 @@ export default function App() {
   const [liveRestaurants, setLiveRestaurants] = useState<Restaurant[]>([]);
   const [isLoadingLive, setIsLoadingLive] = useState(false);
   const [savedDrawerOpen, setSavedDrawerOpen] = useState(false);
+  const [searchSeed, setSearchSeed] = useState<number>(() =>
+    Math.floor(Math.random() * 1_000_000)
+  );
 
   const currentScreen = screenStack[screenStack.length - 1];
   const activeLocation = useMemo(() => getActiveLocation(filters), [filters]);
@@ -205,9 +208,19 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [currentScreen]);
 
+  const recentRestaurantIds = useMemo(
+    () =>
+      Array.from(new Set(recentDecisions.slice(0, 4).map((d) => d.restaurantId))),
+    [recentDecisions]
+  );
+
   const matchingRestaurants = useMemo(
-    () => findMatchingRestaurants(filters, liveRestaurants),
-    [filters, liveRestaurants]
+    () =>
+      findMatchingRestaurants(filters, liveRestaurants, {
+        seed: searchSeed,
+        recentRestaurantIds,
+      }),
+    [filters, liveRestaurants, searchSeed, recentRestaurantIds]
   );
 
   const allExtraRestaurants = useMemo(() => {
@@ -255,6 +268,8 @@ export default function App() {
     nextFilters: SearchFilters,
     replaceCurrent = false
   ) => {
+    const nextSeed = Math.floor(Math.random() * 1_000_000);
+    setSearchSeed(nextSeed);
     setFilters(nextFilters);
     setTopPickIndex(0);
     setDietaryFilter(null);
@@ -266,7 +281,10 @@ export default function App() {
       : nextHub
         ? getNearbyOfficialHawkerCentres(nextHub, 1200)
         : [];
-    const results = findMatchingRestaurants(nextFilters, immediateLive);
+    const results = findMatchingRestaurants(nextFilters, immediateLive, {
+      seed: nextSeed,
+      recentRestaurantIds,
+    });
     const target: ScreenId =
       results.length > 0 || !sameHubAsCurrent ? 'your-picks' : 'no-results';
     if (replaceCurrent) {
@@ -572,7 +590,14 @@ export default function App() {
           <button
             type="button"
             onClick={goHome}
-            className="text-lg font-bold tracking-tight text-[#332B2B] whitespace-nowrap shrink-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B77F83] rounded-md"
+            aria-label={
+              currentScreen !== 'home'
+                ? tr('Back to Nomsie Home', '返回 Nomsie 首页')
+                : 'Nomsie'
+            }
+            className={`min-h-[44px] -ml-2 px-2 inline-flex items-center text-lg font-bold tracking-tight text-[#332B2B] whitespace-nowrap shrink-0 rounded-xl transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B77F83] ${
+              currentScreen !== 'home' ? 'hover:bg-[#F3ECE0]' : ''
+            }`}
           >
             Nomsie
           </button>
