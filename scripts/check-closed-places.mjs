@@ -50,7 +50,11 @@ const MALL_TOKENS = {
     "529510",
     "4 tampines central 5",
     "4 tampines central",
-    "tampines central 5"
+    "tampines central 5",
+    "tampines 1",
+    "tampines one",
+    "10 tampines central 1",
+    "529536"
   ],
   "jewel-changi": [
     "jewel changi airport",
@@ -222,14 +226,6 @@ const PLACES = [
     "mapsQuery": ""
   },
   {
-    "id": "yun-nans-jewel",
-    "name": "YUN NANS 云海肴",
-    "shortName": "YUN NANS 云海肴",
-    "locationId": "jewel-changi",
-    "mallName": "Jewel Changi Airport",
-    "mapsQuery": ""
-  },
-  {
     "id": "sanook-kitchen-jewel",
     "name": "Sanook Kitchen",
     "shortName": "Sanook Kitchen",
@@ -379,7 +375,7 @@ const PLACES = [
     "shortName": "Penang Hokkien Mee",
     "locationId": "jurong-point",
     "mallName": "Jurong Point",
-    "mapsQuery": ""
+    "mapsQuery": "Malaysia Boleh! Jurong Point Singapore"
   },
   {
     "id": "fc-jp-petaling-claypot",
@@ -387,7 +383,7 @@ const PLACES = [
     "shortName": "Petaling Street Claypot Chicken Rice",
     "locationId": "jurong-point",
     "mallName": "Jurong Point",
-    "mapsQuery": ""
+    "mapsQuery": "Malaysia Boleh! Jurong Point Singapore"
   },
   {
     "id": "fc-wg-steamliu-xiaowancai",
@@ -406,14 +402,6 @@ const PLACES = [
     "mapsQuery": ""
   },
   {
-    "id": "fc-jem-hennessy-duck",
-    "name": "Hennessy Duck",
-    "shortName": "Hennessy Duck",
-    "locationId": "jem",
-    "mallName": "JEM",
-    "mapsQuery": ""
-  },
-  {
     "id": "fc-bj-penang-ckt",
     "name": "Penang Char Kway Teow",
     "shortName": "Penang Char Kway Teow",
@@ -427,7 +415,7 @@ const PLACES = [
     "shortName": "Petaling Street Claypot Chicken Rice",
     "locationId": "bugis-junction",
     "mallName": "Bugis Junction",
-    "mapsQuery": ""
+    "mapsQuery": "Malaysia Boleh! Bugis Junction Singapore"
   },
   {
     "id": "fc-bj-yangs-dumpling",
@@ -526,25 +514,9 @@ const PLACES = [
     "mapsQuery": ""
   },
   {
-    "id": "sushi-tei-jurong-point",
-    "name": "Sushi Tei",
-    "shortName": "Sushi Tei",
-    "locationId": "jurong-point",
-    "mallName": "Jurong Point",
-    "mapsQuery": ""
-  },
-  {
     "id": "swensens-jurong-point",
     "name": "Swensen's",
     "shortName": "Swensen's",
-    "locationId": "jurong-point",
-    "mallName": "Jurong Point",
-    "mapsQuery": ""
-  },
-  {
-    "id": "so-pho-jurong-point",
-    "name": "So Pho",
-    "shortName": "So Pho",
     "locationId": "jurong-point",
     "mallName": "Jurong Point",
     "mapsQuery": ""
@@ -582,14 +554,6 @@ const PLACES = [
     "mapsQuery": ""
   },
   {
-    "id": "encik-tan-westgate",
-    "name": "Encik Tan",
-    "shortName": "Encik Tan",
-    "locationId": "westgate",
-    "mallName": "Westgate",
-    "mapsQuery": ""
-  },
-  {
     "id": "greendot-westgate",
     "name": "Greendot",
     "shortName": "Greendot",
@@ -598,9 +562,9 @@ const PLACES = [
     "mapsQuery": ""
   },
   {
-    "id": "marche-jem",
-    "name": "Marché Mövenpick",
-    "shortName": "Marché Mövenpick",
+    "id": "sushi-tei-jem",
+    "name": "Sushi Tei",
+    "shortName": "Sushi Tei",
     "locationId": "jem",
     "mallName": "JEM",
     "mapsQuery": ""
@@ -609,14 +573,6 @@ const PLACES = [
     "id": "so-pho-jem",
     "name": "So Pho",
     "shortName": "So Pho",
-    "locationId": "jem",
-    "mallName": "JEM",
-    "mapsQuery": ""
-  },
-  {
-    "id": "sanook-kitchen-jem",
-    "name": "Sanook Kitchen",
-    "shortName": "Sanook Kitchen",
     "locationId": "jem",
     "mallName": "JEM",
     "mapsQuery": ""
@@ -638,14 +594,6 @@ const PLACES = [
     "mapsQuery": ""
   },
   {
-    "id": "putien-ion",
-    "name": "PUTIEN 莆田",
-    "shortName": "PUTIEN 莆田",
-    "locationId": "ion-orchard",
-    "mallName": "ION Orchard",
-    "mapsQuery": ""
-  },
-  {
     "id": "sen-ryo-ion",
     "name": "sen-ryo 千両",
     "shortName": "sen-ryo 千両",
@@ -662,14 +610,6 @@ const PLACES = [
     "mapsQuery": ""
   },
   {
-    "id": "4fingers-ion",
-    "name": "4Fingers Crispy Chicken",
-    "shortName": "4Fingers",
-    "locationId": "ion-orchard",
-    "mallName": "ION Orchard",
-    "mapsQuery": ""
-  },
-  {
     "id": "paris-baguette-ion",
     "name": "Paris Baguette",
     "shortName": "Paris Baguette",
@@ -681,22 +621,6 @@ const PLACES = [
     "id": "toast-box-ion",
     "name": "Toast Box",
     "shortName": "Toast Box",
-    "locationId": "ion-orchard",
-    "mallName": "ION Orchard",
-    "mapsQuery": ""
-  },
-  {
-    "id": "wok-hey-ion",
-    "name": "WOK HEY",
-    "shortName": "WOK HEY",
-    "locationId": "ion-orchard",
-    "mallName": "ION Orchard",
-    "mapsQuery": ""
-  },
-  {
-    "id": "surrey-hills-ion",
-    "name": "Surrey Hills Grocer",
-    "shortName": "Surrey Hills Grocer",
     "locationId": "ion-orchard",
     "mallName": "ION Orchard",
     "mapsQuery": ""
@@ -803,14 +727,6 @@ const PLACES = [
     "shortName": "Beauty in The Pot",
     "locationId": "jewel-changi",
     "mallName": "Jewel Changi Airport",
-    "mapsQuery": ""
-  },
-  {
-    "id": "bitp-vivocity",
-    "name": "Beauty in The Pot 美滋锅",
-    "shortName": "Beauty in The Pot",
-    "locationId": "vivocity",
-    "mallName": "VivoCity",
     "mapsQuery": ""
   },
   {
@@ -930,24 +846,24 @@ const PLACES = [
     "name": "4Fingers Crispy Chicken",
     "shortName": "4Fingers",
     "locationId": "tampines-mall",
-    "mallName": "Tampines Mall",
-    "mapsQuery": ""
+    "mallName": "Tampines 1 (next to Tampines Mall)",
+    "mapsQuery": "4Fingers Crispy Chicken Tampines 1 Singapore"
   },
   {
     "id": "sanook-kitchen-tampines",
     "name": "Sanook Kitchen",
     "shortName": "Sanook Kitchen",
     "locationId": "tampines-mall",
-    "mallName": "Tampines Mall",
-    "mapsQuery": ""
+    "mallName": "Tampines 1 (next to Tampines Mall)",
+    "mapsQuery": "Sanook Kitchen Tampines 1 Singapore"
   },
   {
     "id": "wok-hey-tampines",
     "name": "WOK HEY",
     "shortName": "WOK HEY",
     "locationId": "tampines-mall",
-    "mallName": "Tampines Mall",
-    "mapsQuery": ""
+    "mallName": "Tampines 1 (next to Tampines Mall)",
+    "mapsQuery": "WOK HEY Tampines 1 Singapore"
   },
   {
     "id": "toast-box-tampines",
@@ -962,37 +878,21 @@ const PLACES = [
     "name": "Dian Xiao Er 店小二",
     "shortName": "Dian Xiao Er",
     "locationId": "tampines-mall",
-    "mallName": "Tampines Mall",
-    "mapsQuery": ""
-  },
-  {
-    "id": "ajisen-ramen-tampines",
-    "name": "Ajisen Ramen 味千拉面",
-    "shortName": "Ajisen Ramen",
-    "locationId": "tampines-mall",
-    "mallName": "Tampines Mall",
-    "mapsQuery": ""
+    "mallName": "Tampines 1 (next to Tampines Mall)",
+    "mapsQuery": "Dian Xiao Er Tampines 1 Singapore"
   },
   {
     "id": "greendot-tampines",
     "name": "Greendot",
     "shortName": "Greendot",
     "locationId": "tampines-mall",
-    "mallName": "Tampines Mall",
-    "mapsQuery": ""
+    "mallName": "Tampines 1 (next to Tampines Mall)",
+    "mapsQuery": "Greendot Tampines 1 Singapore"
   },
   {
     "id": "genki-sushi-tiong-bahru",
     "name": "Genki Sushi",
     "shortName": "Genki Sushi",
-    "locationId": "tiong-bahru-plaza",
-    "mallName": "Tiong Bahru Plaza",
-    "mapsQuery": ""
-  },
-  {
-    "id": "collins-tiong-bahru",
-    "name": "Collin's Grille",
-    "shortName": "Collin's",
     "locationId": "tiong-bahru-plaza",
     "mallName": "Tiong Bahru Plaza",
     "mapsQuery": ""
