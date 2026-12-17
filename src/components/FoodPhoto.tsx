@@ -11,6 +11,7 @@ export const FOOD_PHOTOS = {
   chilliPanMee: '/src/assets/images/food_chilli_pan_mee_1797421870020.jpg',
   ramen: '/src/assets/images/food_japanese_ramen_1797419494859.jpg',
   rice: '/src/assets/images/food_claypot_chicken_rice_1797501211080.jpg',
+  steamedMiniBowls: '/src/assets/images/food_steamed_mini_bowls_1797502527541.jpg',
   chickenRice: '/src/assets/images/food_chicken_rice_1797497255780.jpg',
   donburi: '/src/assets/images/food_japanese_donburi_1797498374412.jpg',
   friedRice: '/src/assets/images/food_wok_fried_rice_1797419492062.jpg',

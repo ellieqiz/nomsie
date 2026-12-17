@@ -1236,13 +1236,13 @@ export function findMatchingRestaurants(
 
   // When a foodType filter is active, prefer a matching dish photo from the same restaurant if available
   const foodTypePhotoKeys: Record<FoodType, PhotoKey[]> = {
-    Rice: ['rice', 'chickenRice', 'donburi', 'friedRice', 'wokBox', 'roastDuck', 'bibimbap', 'curry'],
+    Rice: ['rice', 'steamedMiniBowls', 'chickenRice', 'donburi', 'friedRice', 'wokBox', 'roastDuck', 'bibimbap', 'curry'],
     Noodles: ['noodles', 'beefNoodles', 'prawnNoodles', 'fishballNoodles', 'chilliPanMee', 'ramen'],
     Soup: ['soup', 'bakKutTeh', 'hotpot', 'noodles', 'beefNoodles', 'prawnNoodles', 'ramen'],
     Hotpot: ['hotpot', 'bakKutTeh', 'soup'],
     Grilled: ['grilled', 'westernGrill', 'friedChicken', 'burger', 'roastDuck', 'bibimbap'],
     Seafood: ['sushi', 'grilled', 'seafood', 'prawnNoodles', 'friedChicken', 'soup'],
-    'Light Meals': ['light', 'cafeBrunch', 'kayaToast', 'bakeryPastry', 'dimsum', 'sushi'],
+    'Light Meals': ['light', 'steamedMiniBowls', 'cafeBrunch', 'kayaToast', 'bakeryPastry', 'dimsum', 'sushi'],
   };
 
   const allowedPhotoUrls: Set<string> | null =
