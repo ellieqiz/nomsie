@@ -1,4 +1,5 @@
 import { FOOD_PHOTOS } from '../components/FoodPhoto';
+import { CLOSED_PLACE_BLOCKLIST } from '../data/closedBlocklist';
 import { SG_HAWKER_CENTRES } from '../data/hawkerCentresSg';
 import type {
   BudgetTier,
@@ -10,24 +11,103 @@ import type {
   TastePreference,
 } from '../types';
 
-type PhotoKey =
-  | 'soup'
-  | 'noodles'
-  | 'chilliPanMee'
-  | 'ramen'
-  | 'rice'
-  | 'friedRice'
-  | 'wokBox'
-  | 'hotpot'
-  | 'grilled'
-  | 'burger'
-  | 'light'
-  | 'dimsum'
-  | 'roastDuck'
-  | 'bakKutTeh'
-  | 'sushi'
-  | 'bibimbap'
-  | 'curry';
+/**
+ * Priority rank for ordering results: curated (0) -> hawker/Data.gov.sg (1) -> OpenStreetMap (2).
+ */
+export function getDataSourceSortRank(restaurant: Restaurant): number {
+  if (!restaurant.dataSource || restaurant.dataSource === 'curated') return 0;
+  if (restaurant.dataSource === 'datagov') return 1;
+  return 2;
+}
+
+/**
+ * Sorts restaurants so OpenStreetMap results appear after curated and hawker results.
+ */
+export function sortByDataSourcePriority(list: Restaurant[]): Restaurant[] {
+  return [...list].sort(
+    (a, b) => getDataSourceSortRank(a) - getDataSourceSortRank(b)
+  );
+}
+
+type PhotoKey = keyof typeof FOOD_PHOTOS;
+
+const EXACT_OSM_CUISINE_PHOTO: Record<string, PhotoKey> = {
+  soup: 'soup',
+  fish_soup: 'soup',
+  noodle: 'noodles',
+  noodles: 'noodles',
+  ramen: 'ramen',
+  udon: 'ramen',
+  soba: 'ramen',
+  fried_rice: 'friedRice',
+  chinese: 'friedRice',
+  hotpot: 'hotpot',
+  grill: 'westernGrill',
+  grilled: 'westernGrill',
+  bbq: 'westernGrill',
+  barbecue: 'westernGrill',
+  steak_house: 'westernGrill',
+  western: 'westernGrill',
+  italian: 'westernGrill',
+  pizza: 'westernGrill',
+  pasta: 'westernGrill',
+  chicken: 'westernGrill',
+  burger: 'burger',
+  american: 'burger',
+  seafood: 'seafood',
+  vietnamese: 'light',
+  salad: 'cafeBrunch',
+  sandwich: 'cafeBrunch',
+  cafe: 'cafeBrunch',
+  coffee_shop: 'cafeBrunch',
+  bakery: 'cafeBrunch',
+  breakfast: 'cafeBrunch',
+  vegetarian: 'cafeBrunch',
+  vegan: 'cafeBrunch',
+  dim_sum: 'dimsum',
+  dumpling: 'dimsum',
+  roast_duck: 'roastDuck',
+  duck: 'roastDuck',
+  cantonese: 'roastDuck',
+  bak_kut_teh: 'bakKutTeh',
+  sushi: 'sushi',
+  japanese: 'sushi',
+  bibimbap: 'bibimbap',
+  korean: 'bibimbap',
+  curry: 'curry',
+  indian: 'curry',
+  thai: 'curry',
+  malay: 'curry',
+  malaysian: 'curry',
+  indonesian: 'curry',
+  peranakan: 'curry',
+  laksa: 'curry',
+  chicken_rice: 'chickenRice',
+  local: 'chickenRice',
+  singaporean: 'chickenRice',
+};
+
+function getExactCuisinePhotoUrl(osmCuisine: string): string {
+  if (!osmCuisine.trim()) return '';
+  const tags = osmCuisine
+    .split(/[;,]/)
+    .map((t) => t.trim().toLowerCase().replace(/\s+/g, '_'))
+    .filter(Boolean);
+  for (const tag of tags) {
+    const key = EXACT_OSM_CUISINE_PHOTO[tag];
+    if (key) return FOOD_PHOTOS[key];
+  }
+  return '';
+}
+
+function isBlocklistedPlaceName(name: string): boolean {
+  if (CLOSED_PLACE_BLOCKLIST.length === 0) return false;
+  const normalized = name.trim().toLowerCase();
+  return CLOSED_PLACE_BLOCKLIST.some((entry) => {
+    const target = entry.trim().toLowerCase();
+    return target.length > 0 && normalized.includes(target);
+  });
+}
 
 const OVERPASS_ENDPOINTS = [
   'https://maps.mail.ru/osm/tools/overpass/api/interpreter',
@@ -228,6 +308,7 @@ function classifyOpenPlace(
   tastes: TastePreference[];
   illustration: IllustrationKind;
   photoCandidates: PhotoKey[];
+  hasSpecificMatch: boolean;
   subtitle: string;
 } {
   const raw = `${name} ${osmCuisine}`.toLowerCase();
@@ -279,7 +360,9 @@ function classifyOpenPlace(
     }
   }
 
-  // Strict dish-accurate AI photo matching (never fall back to unrelated dishes like dimsum for rice/noodles)
+  let hasSpecificMatch = true;
+
+  // Strict dish-accurate photo matching
   if (/wok hey|wok-hey/.test(raw)) {
     photoCandidates.push('wokBox', 'friedRice');
     foodTypes.add('Rice');
@@ -289,7 +372,7 @@ function classifyOpenPlace(
     tastes.add('Mild');
     illustration = 'rice';
     subtitle = 'Signature takeaway-box wok-hei fried rice';
-  } else if (/fried rice|zi char|zichar|egg fried|stir.?fry|炒饭|煮炒|小碗菜|蒸菜|mini bowl|cai fan|caifan|mixed veg|economic rice/.test(raw)) {
+  } else if (/fried rice|zi char|zichar|egg fried|stir.?fry|hunan|sichuan|xiang xiang|炒饭|煮炒|小碗菜|蒸菜|mini bowl|cai fan|caifan|mixed veg|economic rice|湘|川/.test(raw)) {
     photoCandidates.push('friedRice', 'rice');
     foodTypes.add('Rice');
     foodTypes.add('Noodles');
@@ -300,7 +383,23 @@ function classifyOpenPlace(
     subtitle = /小碗菜|蒸菜|mini bowl/.test(raw)
       ? 'Chinese small-bowl rice dishes (小碗菜)'
       : 'Wok-fried rice & stir-fry';
-  } else if (/burger|mcdonald|kfc|mos burger|five guys|shake shack|carl's|wendy|subway|fast_food/.test(raw) || amenity === 'fast_food') {
+  } else if (/chicken rice|hainanese|海南鸡饭/.test(raw)) {
+    photoCandidates.push('chickenRice', 'rice');
+    foodTypes.add('Rice');
+    foodTypes.add('Soup');
+    tastes.add('Mild');
+    tastes.add('Light');
+    illustration = 'rice';
+    subtitle = 'Fragrant Hainanese chicken rice';
+  } else if (/claypot|瓦煲|砂锅/.test(raw)) {
+    photoCandidates.push('rice', 'friedRice');
+    foodTypes.add('Rice');
+    foodTypes.add('Soup');
+    tastes.add('Mild');
+    tastes.add('Rich');
+    illustration = 'rice';
+    subtitle = 'Charcoal-style claypot rice';
+  } else if (/burger|mcdonald|kfc|mos burger|five guys|shake shack|carl's|wendy|subway|popeyes|jollibee|texas chicken|wingstop|long john|fast_food/.test(raw) || amenity === 'fast_food') {
     photoCandidates.push('burger', 'grilled');
     foodTypes.add('Grilled');
     foodTypes.add('Light Meals');
@@ -308,7 +407,7 @@ function classifyOpenPlace(
     tastes.add('Mild');
     illustration = 'grilled';
     subtitle = 'Burgers & quick Western plates';
-  } else if (/sushi|sashimi|omakase|chirashi|izakaya|genki|sushiro|itacho|ichiban/.test(raw)) {
+  } else if (/sushi|sashimi|omakase|chirashi|izakaya|genki|sushiro|itacho|ichiban|sakae|kuriya|sen-ryo|maki-san|donburi|don don/.test(raw)) {
     photoCandidates.push('sushi', 'ramen');
     foodTypes.add('Seafood');
     foodTypes.add('Rice');
@@ -317,7 +416,7 @@ function classifyOpenPlace(
     tastes.add('Mild');
     illustration = 'seafood';
     subtitle = 'Japanese sushi & seafood';
-  } else if (/ramen|tonkotsu|ippudo|tsuta|ajisen|sanpoutei|marutama|keisuke|udon|soba/.test(raw)) {
+  } else if (/ramen|tonkotsu|ippudo|tsuta|ajisen|sanpoutei|marutama|keisuke|santouka|marugame|tamoya|kanshoku|hakata|takagi|udon|soba/.test(raw)) {
     photoCandidates.push('ramen', 'noodles');
     foodTypes.add('Noodles');
     foodTypes.add('Soup');
@@ -326,7 +425,7 @@ function classifyOpenPlace(
     tastes.add('Spicy');
     illustration = 'noodles';
     subtitle = 'Japanese ramen & noodle bowls';
-  } else if (/dim sum|dim_sum|dumpling|xiao long|pau|bao|tim ho wan|din tai fung|点心|小笼包/.test(raw)) {
+  } else if (/dim sum|dim_sum|dumpling|xiao long|pau|bao|tim ho wan|din tai fung|swee choon|paradise dynasty|chee cheong fun|点心|小笼包|生煎|饺子/.test(raw)) {
     photoCandidates.push('dimsum', 'friedRice', 'noodles');
     foodTypes.add('Light Meals');
     foodTypes.add('Noodles');
@@ -335,7 +434,7 @@ function classifyOpenPlace(
     tastes.add('Light');
     illustration = 'light';
     subtitle = 'Chinese dim sum & dumplings';
-  } else if (/roast|duck|char siew|cantonese|hong kong|hk|烧腊|烤鸭/.test(raw)) {
+  } else if (/roast|duck|char siew|cantonese|hong kong|hk|dian xiao er|kam's|kam’s|hawker chan|烧腊|烤鸭|烧鸭|叉烧/.test(raw)) {
     photoCandidates.push('roastDuck', 'rice');
     foodTypes.add('Rice');
     foodTypes.add('Grilled');
@@ -344,7 +443,7 @@ function classifyOpenPlace(
     tastes.add('Mild');
     illustration = 'rice';
     subtitle = 'Cantonese roasts & rice';
-  } else if (/bak kut|herbal|tonic|soup restaurant|yun nan|肉骨茶/.test(raw)) {
+  } else if (/bak kut|song fa|herbal|tonic|soup restaurant|yun nan|肉骨茶/.test(raw)) {
     photoCandidates.push('bakKutTeh', 'soup');
     foodTypes.add('Soup');
     foodTypes.add('Rice');
@@ -353,7 +452,7 @@ function classifyOpenPlace(
     tastes.add('Light');
     illustration = 'soup';
     subtitle = 'Traditional herbal & peppery soups';
-  } else if (/hotpot|steamboat|malatang|mala|shabu|suki|mookata|haidilao|火锅|麻辣烫/.test(raw)) {
+  } else if (/hotpot|hot pot|steamboat|malatang|mala|shabu|suki|mookata|haidilao|hai di lao|beauty in the pot|zhangliang|yang guo fu|火锅|麻辣烫|美滋锅/.test(raw)) {
     photoCandidates.push('hotpot', 'soup');
     foodTypes.add('Hotpot');
     foodTypes.add('Soup');
@@ -363,7 +462,7 @@ function classifyOpenPlace(
     tastes.add('Mild');
     illustration = 'hotpot';
     subtitle = 'Hotpot & simmering broths';
-  } else if (/korean|bibimbap|kimchi|bulgogi|kbbq|seoul|韩/.test(raw)) {
+  } else if (/korean|bibimbap|kimchi|bulgogi|kbbq|seoul|jinjja|seorae|sbcd|kko kko|bonchon|4\s*fingers|o\.bba|paik|韩/.test(raw)) {
     photoCandidates.push('bibimbap', 'grilled');
     foodTypes.add('Rice');
     foodTypes.add('Grilled');
@@ -373,7 +472,7 @@ function classifyOpenPlace(
     tastes.add('Mild');
     illustration = 'rice';
     subtitle = 'Korean comfort plates & BBQ';
-  } else if (/indian|prata|briyani|biryani|curry|tandoori|masala|thai|tom yum|pad thai|laksa|peranakan|malay|nasi/.test(raw)) {
+  } else if (/indian|prata|briyani|biryani|curry|tandoori|masala|thai|sanook|nakhon|tom yum|pad thai|laksa|peranakan|violet oon|malay|nasi|rendang|ayam penyet|encik tan|crave|stuff'd/.test(raw)) {
     photoCandidates.push('curry', 'rice');
     foodTypes.add('Rice');
     foodTypes.add('Noodles');
@@ -387,7 +486,7 @@ function classifyOpenPlace(
       : cuisines.has('Indian')
         ? 'Indian curries, briyani & prata'
         : 'Spiced local favorites';
-  } else if (/vietnamese|pho|banh mi|cafe|coffee|bakery|salad|toast|kaya|brunch/.test(raw) || amenity === 'cafe') {
+  } else if (/vietnamese|so pho|nam nam|\bpho\b|banh mi/.test(raw)) {
     photoCandidates.push('light', 'soup');
     foodTypes.add('Light Meals');
     foodTypes.add('Noodles');
@@ -395,10 +494,40 @@ function classifyOpenPlace(
     tastes.add('Light');
     tastes.add('Mild');
     illustration = 'light';
-    subtitle = cuisines.has('Vietnamese')
-      ? 'Vietnamese pho & fresh rolls'
-      : 'Light meals & cafe plates';
-  } else if (/chilli pan|pan mee|bak chor|ban mian|dry noodle|拌面|板面|肉脞面/.test(raw)) {
+    subtitle = 'Vietnamese pho & fresh rolls';
+  } else if (/cafe|coffee|bakery|salad|toast|ya kun|fun toast|killiney|kaya|brunch|greendot|vegetarian|vegan|elemen|plain vanilla|paris baguette|delifrance/.test(raw) || amenity === 'cafe') {
+    photoCandidates.push('cafeBrunch', 'light');
+    foodTypes.add('Light Meals');
+    tastes.add('Light');
+    tastes.add('Mild');
+    illustration = 'light';
+    subtitle = 'Light meals & cafe plates';
+  } else if (/beef noodle|lenu|牛肉面|乐牛/.test(raw)) {
+    photoCandidates.push('beefNoodles', 'noodles');
+    foodTypes.add('Noodles');
+    foodTypes.add('Soup');
+    tastes.add('Rich');
+    tastes.add('Mild');
+    illustration = 'noodles';
+    subtitle = 'Braised beef noodle bowls';
+  } else if (/prawn noodle|hokkien mee|le shrimp|虾面|乐虾/.test(raw)) {
+    photoCandidates.push('prawnNoodles', 'noodles');
+    foodTypes.add('Noodles');
+    foodTypes.add('Soup');
+    foodTypes.add('Seafood');
+    tastes.add('Rich');
+    tastes.add('Spicy');
+    illustration = 'noodles';
+    subtitle = 'Rich prawn noodle soup';
+  } else if (/fishball|mee pok|bak chor|yong tau foo|yong tow foo|lixin|鱼圆面|肉脞面|酿豆腐/.test(raw)) {
+    photoCandidates.push('fishballNoodles', 'noodles');
+    foodTypes.add('Noodles');
+    foodTypes.add('Soup');
+    tastes.add('Mild');
+    tastes.add('Spicy');
+    illustration = 'noodles';
+    subtitle = 'Local fishball & minced meat noodles';
+  } else if (/chilli pan|pan mee|ban mian|dry noodle|char kway teow|拌面|板面/.test(raw)) {
     photoCandidates.push('chilliPanMee', 'noodles');
     foodTypes.add('Noodles');
     foodTypes.add('Soup');
@@ -406,8 +535,8 @@ function classifyOpenPlace(
     tastes.add('Rich');
     illustration = 'noodles';
     subtitle = 'Handmade pan mee & dry tossed noodles';
-  } else if (/noodle|la mian|wanton|wonton|mee|bee hoon|面|粉/.test(raw)) {
-    photoCandidates.push('noodles', 'ramen', 'soup');
+  } else if (/noodle|la mian|wanton|wonton|mee|bee hoon|hor fun|kway teow|面|粉/.test(raw)) {
+    photoCandidates.push('noodles', 'ramen');
     foodTypes.add('Noodles');
     foodTypes.add('Soup');
     tastes.add('Rich');
@@ -415,8 +544,16 @@ function classifyOpenPlace(
     tastes.add('Spicy');
     illustration = 'noodles';
     subtitle = 'Comforting noodle bowls';
-  } else if (/fish soup|fish|seafood|prawn|crab|porridge|congee|鱼汤|粥/.test(raw)) {
-    photoCandidates.push('soup', 'grilled');
+  } else if (/tanyu|grilled fish|fish & co|fish & chips|dancing crab|seafood|crab|探鱼|烤鱼|海鲜/.test(raw)) {
+    photoCandidates.push('seafood', 'grilled');
+    foodTypes.add('Seafood');
+    foodTypes.add('Grilled');
+    tastes.add('Rich');
+    tastes.add('Spicy');
+    illustration = 'seafood';
+    subtitle = 'Grilled fish & seafood plates';
+  } else if (/fish soup|sliced fish|porridge|congee|soup|鱼汤|鱼片汤|粥/.test(raw)) {
+    photoCandidates.push('soup', 'noodles');
     foodTypes.add('Soup');
     foodTypes.add('Seafood');
     foodTypes.add('Light Meals');
@@ -424,8 +561,8 @@ function classifyOpenPlace(
     tastes.add('Mild');
     illustration = 'soup';
     subtitle = 'Fresh seafood & comforting broths';
-  } else if (/steak|grill|bbq|pizza|pasta|italian|western|bistro|french|tapas|mexican|american/.test(raw)) {
-    photoCandidates.push('grilled', 'burger', 'light');
+  } else if (/steak|grill|bbq|pizza|pasta|italian|western|bistro|french|tapas|mexican|american|astons|collin|swensen|saizeriya|pastamania|nando|poulet|jack's place|marché|marche|domino/.test(raw)) {
+    photoCandidates.push('westernGrill', 'burger', 'cafeBrunch');
     foodTypes.add('Grilled');
     foodTypes.add('Light Meals');
     foodTypes.add('Noodles');
@@ -434,7 +571,8 @@ function classifyOpenPlace(
     illustration = 'grilled';
     subtitle = 'Western grill & bistro plates';
   } else {
-    photoCandidates.push('rice', 'friedRice', 'soup');
+    hasSpecificMatch = false;
+    photoCandidates.push('rice', 'friedRice');
     foodTypes.add('Rice');
     foodTypes.add('Noodles');
     foodTypes.add('Soup');
@@ -452,6 +590,7 @@ function classifyOpenPlace(
     tastes: Array.from(tastes),
     illustration,
     photoCandidates,
+    hasSpecificMatch,
     subtitle,
   };
 }
@@ -518,16 +657,7 @@ export function getNearbyOfficialHawkerCentres(
     .sort((a, b) => a.distanceM - b.distanceM)
     .slice(0, 4);
 
-  const hawkerPhotos: PhotoKey[] = [
-    'soup',
-    'rice',
-    'friedRice',
-    'roastDuck',
-    'curry',
-    'noodles',
-  ];
-
-  return nearby.map(({ hc, distanceM }, idx) => {
+  return nearby.map(({ hc, distanceM }) => {
     const cleanName = formatHawkerDisplayName(hc.name);
     const isIndianHub = /tekka|little india|geylang serai|adam|haig/i.test(
       cleanName
@@ -535,8 +665,7 @@ export function getNearbyOfficialHawkerCentres(
     const cuisines: CuisineStyle[] = isIndianHub
       ? ['Local', 'Indian', 'Chinese']
       : ['Local', 'Chinese'];
-    const photoKey = hawkerPhotos[idx % hawkerPhotos.length];
-    const photoUrl = FOOD_PHOTOS[photoKey];
+    const photoUrl = isIndianHub ? FOOD_PHOTOS.curry : FOOD_PHOTOS.chickenRice;
     const stallNote =
       hc.stallCount > 0
         ? `${hc.stallCount} cooked food stalls · Official Data.gov.sg listing`
@@ -624,12 +753,15 @@ export async function fetchLiveOpenStreetMapRestaurants(
   // Check sessionStorage cache for instant revisits in browser
   try {
     if (typeof sessionStorage !== 'undefined') {
-      const raw = sessionStorage.getItem(`nomsie_osm_v5_${cacheKey}`);
+      const raw = sessionStorage.getItem(`nomsie_osm_v8_${cacheKey}`);
       if (raw) {
         const parsed = JSON.parse(raw) as Restaurant[];
         if (Array.isArray(parsed) && parsed.length > 0) {
-          osmCache.set(cacheKey, parsed);
-          return parsed.map((r) => ({ ...r, locationId: hub.id }));
+          const filtered = parsed.filter(
+            (r) => !isBlocklistedPlaceName(r.shortName || r.name)
+          );
+          osmCache.set(cacheKey, filtered);
+          return filtered.map((r) => ({ ...r, locationId: hub.id }));
         }
       }
     }
@@ -689,11 +821,10 @@ export async function fetchLiveOpenStreetMapRestaurants(
   if (elements.length === 0) return [];
 
   const seenNames = new Set<string>();
-  const usedPhotos = new Set<PhotoKey>();
 
   const mapped: Restaurant[] = [];
 
-  // Sort closest first before deduplicating and assigning photos
+  // Sort closest first before deduplicating
   const enriched = elements
     .map((el) => {
       const lat = el.lat ?? el.center?.lat;
@@ -711,20 +842,6 @@ export async function fetchLiveOpenStreetMapRestaurants(
     .filter((item): item is NonNullable<typeof item> => item !== null)
     .sort((a, b) => a.distanceM - b.distanceM);
 
-  // Verified permanently closed Singapore outlets (guards against stale OpenStreetMap nodes)
-  const ISLANDWIDE_CLOSED_BRANDS = /\b(prata wala|itacho sushi|seoul yummy)\b/i;
-  const CLOSED_MALL_BRANCHES: { pattern: RegExp; lat: number; lng: number; radiusM: number }[] = [
-    { pattern: /food republic|canton paradise/i, lat: 1.3341, lng: 103.7429, radiusM: 320 }, // Westgate
-    { pattern: /\ba-?one\b|nam\s*nam/i, lat: 1.3397, lng: 103.7067, radiusM: 320 }, // Jurong Point
-    { pattern: /march[eé]/i, lat: 1.3332, lng: 103.7436, radiusM: 320 }, // JEM
-    { pattern: /ma maison/i, lat: 1.3005, lng: 103.8554, radiusM: 300 }, // Bugis Junction
-    { pattern: /paradise dynasty|putien|crystal jade|five guys|surrey hills/i, lat: 1.304, lng: 103.8318, radiusM: 280 }, // ION Orchard
-    { pattern: /tim ho wan/i, lat: 1.3007, lng: 103.8451, radiusM: 300 }, // Plaza Singapura
-    { pattern: /jinjja/i, lat: 1.3602, lng: 103.9898, radiusM: 350 }, // Jewel Changi
-    { pattern: /fish\s*&\s*co|crystal jade|thai\s*express/i, lat: 1.2644, lng: 103.822, radiusM: 350 }, // VivoCity
-    { pattern: /dian xiao er/i, lat: 1.2862, lng: 103.8271, radiusM: 300 }, // Tiong Bahru Plaza
-  ];
-
   for (const item of enriched) {
     const tags = item.el.tags ?? {};
     // Skip nodes explicitly marked closed, disused, abandoned, or ended on OSM
@@ -738,13 +855,7 @@ export async function fetchLiveOpenStreetMapRestaurants(
     ) {
       continue;
     }
-    if (ISLANDWIDE_CLOSED_BRANDS.test(item.name)) continue;
-    const isKnownClosedBranch = CLOSED_MALL_BRANCHES.some(
-      (entry) =>
-        entry.pattern.test(item.name) &&
-        haversineWalkingM(item.lat, item.lng, entry.lat, entry.lng) <= entry.radiusM
-    );
-    if (isKnownClosedBranch) continue;
+    if (isBlocklistedPlaceName(item.name)) continue;
 
     const normName = item.name.toLowerCase().replace(/[^a-z0-9]/g, '');
     if (!normName || seenNames.has(normName)) continue;
@@ -771,16 +882,11 @@ export async function fetchLiveOpenStreetMapRestaurants(
 
     const classified = classifyOpenPlace(displayName, osmCuisine, amenity);
 
-    // Pick best matching photo that hasn't been used recently
-    const chosenPhotoKey =
-      classified.photoCandidates.find((k) => !usedPhotos.has(k)) ??
-      classified.photoCandidates[0] ??
-      'rice';
-    usedPhotos.add(chosenPhotoKey);
-    if (usedPhotos.size >= 11) {
-      usedPhotos.clear();
-    }
-    const photoUrl = FOOD_PHOTOS[chosenPhotoKey];
+    // Match photo by specific dish/brand classification first, then exact OSM cuisine tag, then fallback category photo
+    const exactCuisinePhoto = getExactCuisinePhotoUrl(osmCuisine);
+    const photoUrl = classified.hasSpecificMatch
+      ? FOOD_PHOTOS[classified.photoCandidates[0]]
+      : exactCuisinePhoto || FOOD_PHOTOS[classified.photoCandidates[0]];
 
     const dietaryTags: string[] = [];
     const osmCuisineLower = osmCuisine.toLowerCase();
@@ -893,7 +999,7 @@ export async function fetchLiveOpenStreetMapRestaurants(
   try {
     if (typeof sessionStorage !== 'undefined' && mapped.length > 0) {
       sessionStorage.setItem(
-        `nomsie_osm_v5_${cacheKey}`,
+        `nomsie_osm_v8_${cacheKey}`,
         JSON.stringify(mapped)
       );
     }

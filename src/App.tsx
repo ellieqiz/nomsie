@@ -17,6 +17,7 @@ import {
   fetchLiveOpenStreetMapRestaurants,
   getNearbyOfficialHawkerCentres,
   haversineWalkingM,
+  sortByDataSourcePriority,
 } from './services/openSingaporeData';
 import type {
   BudgetTier,
@@ -140,7 +141,9 @@ export default function App() {
     )
       .then((osmPlaces) => {
         if (controller.signal.aborted) return;
-        setLiveRestaurants([...osmPlaces, ...nearbyHawkers]);
+        setLiveRestaurants(
+          sortByDataSourcePriority([...nearbyHawkers, ...osmPlaces])
+        );
       })
       .catch(() => {
         // Keep official Data.gov.sg hawker centres + curated mall restaurants silently on network error

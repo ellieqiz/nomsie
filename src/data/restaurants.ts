@@ -1,4 +1,5 @@
 import { FOOD_PHOTOS } from '../components/FoodPhoto';
+import { getDataSourceSortRank } from '../services/openSingaporeData';
 import { MORE_RESTAURANTS } from './moreRestaurants';
 import { MALL_TOP_UP_RESTAURANTS } from './mallTopUpRestaurants';
 import { FOOD_COURT_STALLS } from './foodCourtStalls';
@@ -336,7 +337,7 @@ const BASE_RESTAURANTS: Restaurant[] = [
     priceRangeLabel: 'S$15–20',
     summary: 'Aromatic stir-fries and smoky grilled seafood made for steamed rice.',
     illustration: 'rice',
-    photoUrl: FOOD_PHOTOS.rice,
+    photoUrl: FOOD_PHOTOS.friedRice,
     photoCrop: 'right',
     hours: 'Daily · 11:00 AM – 9:30 PM',
     openHour: 11,
@@ -367,7 +368,7 @@ const BASE_RESTAURANTS: Restaurant[] = [
         isPopular: true,
         isRecommended: true,
         illustration: 'rice',
-        photoUrl: FOOD_PHOTOS.rice,
+        photoUrl: FOOD_PHOTOS.friedRice,
         photoCrop: 'right',
       },
       {
@@ -408,7 +409,7 @@ const BASE_RESTAURANTS: Restaurant[] = [
     priceRangeLabel: 'S$10–15',
     summary: 'Light, customizable sushi plates and warm aburi salmon donburi.',
     illustration: 'seafood',
-    photoUrl: FOOD_PHOTOS.grilled,
+    photoUrl: FOOD_PHOTOS.sushi,
     hours: 'Daily · 11:00 AM – 9:45 PM',
     openHour: 11,
     closeHour: 21.75,
@@ -438,7 +439,7 @@ const BASE_RESTAURANTS: Restaurant[] = [
         isPopular: true,
         isRecommended: true,
         illustration: 'seafood',
-        photoUrl: FOOD_PHOTOS.grilled,
+        photoUrl: FOOD_PHOTOS.sushi,
       },
       {
         id: 'gs-sushi-platter',
@@ -474,7 +475,7 @@ const BASE_RESTAURANTS: Restaurant[] = [
     priceRangeLabel: 'S$7–10',
     summary: 'Easy everyday comfort with mee rebus, laksa, and kaya toast.',
     illustration: 'light',
-    photoUrl: FOOD_PHOTOS.light,
+    photoUrl: FOOD_PHOTOS.cafeBrunch,
     hours: 'Daily · 7:30 AM – 9:00 PM',
     openHour: 7.5,
     closeHour: 21,
@@ -519,7 +520,7 @@ const BASE_RESTAURANTS: Restaurant[] = [
         isPopular: true,
         isRecommended: true,
         illustration: 'light',
-        photoUrl: FOOD_PHOTOS.light,
+        photoUrl: FOOD_PHOTOS.cafeBrunch,
       },
     ],
   },
@@ -540,7 +541,7 @@ const BASE_RESTAURANTS: Restaurant[] = [
     priceRangeLabel: 'S$13–20',
     summary: 'Delicate broths, silky egg fried rice, and hand-pleated dumplings.',
     illustration: 'noodles',
-    photoUrl: FOOD_PHOTOS.noodles,
+    photoUrl: FOOD_PHOTOS.dimsum,
     hours: 'Daily · 11:00 AM – 9:30 PM',
     openHour: 11,
     closeHour: 21.5,
@@ -571,7 +572,7 @@ const BASE_RESTAURANTS: Restaurant[] = [
         isPopular: true,
         isRecommended: true,
         illustration: 'noodles',
-        photoUrl: FOOD_PHOTOS.noodles,
+        photoUrl: FOOD_PHOTOS.dimsum,
       },
       {
         id: 'dtf-rice',
@@ -761,7 +762,7 @@ const BASE_RESTAURANTS: Restaurant[] = [
     priceRangeLabel: 'S$24–38',
     summary: 'Refined Peranakan classics including dry laksa, beef rendang, and satay.',
     illustration: 'rice',
-    photoUrl: FOOD_PHOTOS.rice,
+    photoUrl: FOOD_PHOTOS.curry,
     photoCrop: 'left',
     hours: 'Daily · 12:00 PM – 10:00 PM',
     openHour: 12,
@@ -808,7 +809,7 @@ const BASE_RESTAURANTS: Restaurant[] = [
         isPopular: true,
         isRecommended: true,
         illustration: 'rice',
-        photoUrl: FOOD_PHOTOS.rice,
+        photoUrl: FOOD_PHOTOS.curry,
         photoCrop: 'left',
       },
     ],
@@ -901,7 +902,7 @@ const BASE_RESTAURANTS: Restaurant[] = [
     priceRangeLabel: 'S$16–24',
     summary: 'Michelin-heritage Hong Kong roast duck, caramelized char siu, and wanton noodles.',
     illustration: 'rice',
-    photoUrl: FOOD_PHOTOS.rice,
+    photoUrl: FOOD_PHOTOS.roastDuck,
     photoCrop: 'left',
     hours: 'Daily · 11:00 AM – 10:00 PM',
     openHour: 11,
@@ -932,7 +933,7 @@ const BASE_RESTAURANTS: Restaurant[] = [
         isPopular: true,
         isRecommended: true,
         illustration: 'rice',
-        photoUrl: FOOD_PHOTOS.rice,
+        photoUrl: FOOD_PHOTOS.roastDuck,
         photoCrop: 'left',
       },
       {
@@ -969,7 +970,7 @@ const BASE_RESTAURANTS: Restaurant[] = [
     priceRangeLabel: 'S$16–20',
     summary: 'Delicate dashi-layered shoyu and shio ramen with black truffle oil.',
     illustration: 'noodles',
-    photoUrl: FOOD_PHOTOS.noodles,
+    photoUrl: FOOD_PHOTOS.ramen,
     hours: 'Daily · 11:00 AM – 10:00 PM',
     openHour: 11,
     closeHour: 22,
@@ -999,7 +1000,7 @@ const BASE_RESTAURANTS: Restaurant[] = [
         isPopular: true,
         isRecommended: true,
         illustration: 'noodles',
-        photoUrl: FOOD_PHOTOS.noodles,
+        photoUrl: FOOD_PHOTOS.ramen,
       },
       {
         id: 'ts-tonkotsu',
@@ -1014,7 +1015,7 @@ const BASE_RESTAURANTS: Restaurant[] = [
         isPopular: true,
         isRecommended: true,
         illustration: 'noodles',
-        photoUrl: FOOD_PHOTOS.noodles,
+        photoUrl: FOOD_PHOTOS.ramen,
       },
     ],
   },
@@ -1039,7 +1040,7 @@ const BASE_RESTAURANTS: Restaurant[] = [
     priceRangeLabel: 'S$13–19',
     summary: 'Slow-roasted prawn shell broth paired with springy la mian and ebiko prawn paste.',
     illustration: 'noodles',
-    photoUrl: FOOD_PHOTOS.noodles,
+    photoUrl: FOOD_PHOTOS.prawnNoodles,
     hours: 'Daily · 11:00 AM – 9:45 PM',
     openHour: 11,
     closeHour: 21.75,
@@ -1069,7 +1070,7 @@ const BASE_RESTAURANTS: Restaurant[] = [
         isPopular: true,
         isRecommended: true,
         illustration: 'noodles',
-        photoUrl: FOOD_PHOTOS.noodles,
+        photoUrl: FOOD_PHOTOS.prawnNoodles,
       },
       {
         id: 'ls-spicy-dry',
@@ -1084,121 +1085,13 @@ const BASE_RESTAURANTS: Restaurant[] = [
         isPopular: true,
         isRecommended: true,
         illustration: 'noodles',
-        photoUrl: FOOD_PHOTOS.noodles,
+        photoUrl: FOOD_PHOTOS.ramen,
       },
     ],
   },
 ];
 
-const ALL_PHOTO_KEYS = [
-  'soup',
-  'noodles',
-  'chilliPanMee',
-  'ramen',
-  'rice',
-  'friedRice',
-  'wokBox',
-  'hotpot',
-  'grilled',
-  'burger',
-  'light',
-  'dimsum',
-  'roastDuck',
-  'bakKutTeh',
-  'sushi',
-  'bibimbap',
-  'curry',
-] as const;
-
-type PhotoKey = (typeof ALL_PHOTO_KEYS)[number];
-
-function getPreferredPhotoKeys(r: Restaurant): PhotoKey[] {
-  const hay = `${r.name} ${r.subtitle}`.toLowerCase();
-  const keys: PhotoKey[] = [];
-
-  if (/wok hey|wok-hey/.test(hay)) {
-    keys.push('wokBox', 'friedRice');
-  } else if (/fried rice|zi char|zichar|xiang xiang|hunan|char kway teow|fried hokkien|mini bowl|小碗菜|蒸菜/.test(hay)) {
-    keys.push('friedRice', 'rice');
-  } else if (/prata|sama sama|indian|briyani|biryani|thai|nakhon|sanook|nana original|violet oon|curry|laksa|nasi lemak|nasi padang/.test(hay)) {
-    keys.push('curry');
-  } else if (/hainanese|chicken rice|claypot|encik tan/.test(hay)) {
-    keys.push('rice', 'friedRice');
-  } else if (/five guys|shake shack|burger|mcdonald|mos burger|carl's|kfc/.test(hay)) {
-    keys.push('burger', 'grilled');
-  } else if (/indonesian bbq|ayam panggang/.test(hay)) {
-    keys.push('grilled');
-  } else if (/tanyu|dancing crab|fish & co|grilled fish/.test(hay)) {
-    keys.push('grilled', 'hotpot', 'soup');
-  } else if (/xin yuan ji|putien|fish soup|fish & soup|fish village|yong tow foo|prawn noodle|hokkien mee/.test(hay)) {
-    keys.push('soup', 'noodles');
-  } else if (/\bpho\b|nam nam|vietnamese|plain vanilla|toast box|ya kun/.test(hay)) {
-    keys.push('light', 'soup');
-  } else if (/sushi|sushiro|itacho|ichiban|genki/.test(hay)) {
-    keys.push('sushi', 'ramen');
-  } else if (/seoul garden hotpot|haidilao|beauty in the pot|suki-ya|malatang|hotpot|hot pot|steamboat/.test(hay)) {
-    keys.push('hotpot', 'soup');
-  } else if (/tim ho wan|tiong bahru pau|dim sum|chee cheong fun|sheng jian|yang's dumpling/.test(hay)) {
-    keys.push('dimsum');
-  } else if (/din tai fung|paradise dynasty|xiao long bao|dumpling/.test(hay)) {
-    keys.push('dimsum', 'noodles', 'friedRice');
-  } else if (/dian xiao er|kam’s roast|kam's roast|canton paradise|crystal jade hong kong|roast duck|char siew|hennessy duck|guan chee|hawker chan/.test(hay)) {
-    keys.push('roastDuck', 'rice');
-  } else if (/song fa|bak kut|soup restaurant|yun nans|soup guru/.test(hay)) {
-    keys.push('bakKutTeh', 'soup');
-  } else if (/bibim|korean|kko kko|hanjip|seoul|jinjja|seorae|o\.bba/.test(hay)) {
-    keys.push('bibimbap', 'grilled');
-  } else if (/ramen|tsuta|ippudo|ajisen|sanpoutei|marutama|keisuke|tonkotsu/.test(hay)) {
-    keys.push('ramen', 'noodles');
-  } else if (/chilli pan mee|pan mee|bak chor mee|minced meat noodle|dry noodle|ban mian|拌面|板面|肉脞面/.test(hay)) {
-    keys.push('chilliPanMee', 'noodles');
-  } else if (/lenu|le shrimp|la mian|noodle|wanton|wonton|hor fun|fishball/.test(hay)) {
-    keys.push('noodles', 'soup');
-  } else if (/astons|collin|marché|marche|ma maison|swensen|steak|grill|western|bistro|pasta|pizza/.test(hay)) {
-    keys.push('grilled', 'burger', 'light');
-  }
-
-  if (keys.length === 0) {
-    const illuMap: Record<Restaurant['illustration'], PhotoKey> = {
-      soup: 'soup',
-      noodles: 'noodles',
-      rice: 'rice',
-      hotpot: 'hotpot',
-      grilled: 'grilled',
-      seafood: 'sushi',
-      light: 'light',
-    };
-    keys.push(illuMap[r.illustration]);
-  }
-
-  return Array.from(new Set(keys));
-}
-
-function assignDistinctMallPhotos(rawList: Restaurant[]): Restaurant[] {
-  const usedByMall = new Map<string, Set<PhotoKey>>();
-
-  return rawList.map((restaurant) => {
-    let used = usedByMall.get(restaurant.locationId);
-    if (!used) {
-      used = new Set<PhotoKey>();
-      usedByMall.set(restaurant.locationId, used);
-    }
-
-    const candidates = getPreferredPhotoKeys(restaurant);
-    const chosenKey =
-      candidates.find((key) => !used.has(key)) ?? candidates[0];
-    used.add(chosenKey);
-
-    const chosenUrl = FOOD_PHOTOS[chosenKey];
-    return {
-      ...restaurant,
-      photoUrl: chosenUrl,
-      dishes: restaurant.dishes.map((dish, index) =>
-        index === 0 ? { ...dish, photoUrl: chosenUrl } : dish
-      ),
-    };
-  });
-}
+type PhotoKey = keyof typeof FOOD_PHOTOS;
 
 const RAW_RESTAURANTS: Restaurant[] = [
   ...BASE_RESTAURANTS,
@@ -1207,7 +1100,7 @@ const RAW_RESTAURANTS: Restaurant[] = [
   ...FOOD_COURT_STALLS,
 ];
 
-export const RESTAURANTS: Restaurant[] = assignDistinctMallPhotos(RAW_RESTAURANTS);
+export const RESTAURANTS: Restaurant[] = RAW_RESTAURANTS;
 
 export function getLocationById(id: string | null): LocationHub | undefined {
   if (!id) return undefined;
@@ -1409,12 +1302,6 @@ export function findMatchingRestaurants(
     return true;
   });
 
-  const getSourceRank = (r: Restaurant): number => {
-    if (!r.dataSource || r.dataSource === 'curated') return 0;
-    if (r.dataSource === 'osm') return 1;
-    return 2; // Keep official hawker centres cleanly after individual restaurants
-  };
-
   // Prioritize restaurants whose PRIMARY food type matches what the user explicitly selected
   const getPrimaryFoodTypeRank = (r: Restaurant): number => {
     if (filters.foodTypes.length === 0) return 0;
@@ -1430,13 +1317,13 @@ export function findMatchingRestaurants(
   };
 
   const sorted = [...filtered].sort((a, b) => {
+    const rankA = getDataSourceSortRank(a);
+    const rankB = getDataSourceSortRank(b);
+    if (rankA !== rankB) return rankA - rankB;
+
     const primaryA = getPrimaryFoodTypeRank(a);
     const primaryB = getPrimaryFoodTypeRank(b);
     if (primaryA !== primaryB) return primaryA - primaryB;
-
-    const rankA = getSourceRank(a);
-    const rankB = getSourceRank(b);
-    if (rankA !== rankB) return rankA - rankB;
 
     const distA = getRestaurantDistanceM(a, selectedLoc?.id ?? null);
     const distB = getRestaurantDistanceM(b, selectedLoc?.id ?? null);
@@ -1444,15 +1331,15 @@ export function findMatchingRestaurants(
     return b.rating - a.rating;
   });
 
-  // Strict filter-to-photo compatibility so e.g. selecting "Rice" never displays a fish soup photo
+  // When a foodType filter is active, prefer a matching dish photo from the same restaurant if available
   const foodTypePhotoKeys: Record<FoodType, PhotoKey[]> = {
-    Rice: ['rice', 'friedRice', 'wokBox', 'roastDuck', 'bibimbap', 'curry'],
-    Noodles: ['noodles', 'chilliPanMee', 'ramen'],
-    Soup: ['soup', 'bakKutTeh', 'hotpot'],
+    Rice: ['rice', 'chickenRice', 'friedRice', 'wokBox', 'roastDuck', 'bibimbap', 'curry'],
+    Noodles: ['noodles', 'beefNoodles', 'prawnNoodles', 'fishballNoodles', 'chilliPanMee', 'ramen'],
+    Soup: ['soup', 'bakKutTeh', 'hotpot', 'noodles', 'beefNoodles', 'prawnNoodles', 'ramen'],
     Hotpot: ['hotpot', 'bakKutTeh', 'soup'],
-    Grilled: ['grilled', 'burger', 'roastDuck', 'bibimbap'],
-    Seafood: ['sushi', 'grilled', 'soup'],
-    'Light Meals': ['light', 'dimsum', 'sushi'],
+    Grilled: ['grilled', 'westernGrill', 'burger', 'roastDuck', 'bibimbap'],
+    Seafood: ['sushi', 'grilled', 'seafood', 'prawnNoodles', 'soup'],
+    'Light Meals': ['light', 'cafeBrunch', 'dimsum', 'sushi'],
   };
 
   const allowedPhotoUrls: Set<string> | null =
@@ -1464,48 +1351,26 @@ export function findMatchingRestaurants(
         )
       : null;
 
-  // Ensure the top visible batch shows filter-accurate photos and never puts identical photos side by side
-  const usedWindow: string[] = [];
   return sorted.map((restaurant) => {
-    let displayPhoto = restaurant.photoUrl;
-
-    // If user filtered by food type(s) and this restaurant's default photo doesn't match (e.g. soup photo under Rice), align it
-    if (allowedPhotoUrls && !allowedPhotoUrls.has(displayPhoto)) {
-      const matchingDishPhoto = restaurant.dishes.find(
-        (d) =>
-          d.photoUrl &&
-          d.foodTypes.some((ft) => filters.foodTypes.includes(ft)) &&
-          allowedPhotoUrls.has(d.photoUrl)
-      )?.photoUrl;
-
-      const preferredCompatible = getPreferredPhotoKeys(restaurant)
-        .map((k) => FOOD_PHOTOS[k])
-        .filter((url) => allowedPhotoUrls.has(url));
-
-      const fallbackPool = Array.from(allowedPhotoUrls).filter(
-        (url) => url !== FOOD_PHOTOS.wokBox
-      );
-      const candidates = [
-        ...(matchingDishPhoto ? [matchingDishPhoto] : []),
-        ...preferredCompatible,
-        ...fallbackPool,
-      ];
-      displayPhoto =
-        candidates.find((url) => !usedWindow.includes(url)) ?? candidates[0];
-    } else if (usedWindow.includes(displayPhoto)) {
-      const candidates = getPreferredPhotoKeys(restaurant)
-        .map((k) => FOOD_PHOTOS[k])
-        .filter((url) => !allowedPhotoUrls || allowedPhotoUrls.has(url));
-      const alt = candidates.find((url) => !usedWindow.includes(url));
-      if (alt) displayPhoto = alt;
+    // Keep OSM and hawker results on their exact-cuisine photo or SVG FoodIllustration fallback
+    if (restaurant.dataSource === 'osm' || restaurant.dataSource === 'datagov') {
+      return restaurant;
     }
 
-    usedWindow.push(displayPhoto);
-    if (usedWindow.length > 3) usedWindow.shift();
+    if (!allowedPhotoUrls || allowedPhotoUrls.has(restaurant.photoUrl)) {
+      return restaurant;
+    }
 
-    return displayPhoto === restaurant.photoUrl
-      ? restaurant
-      : { ...restaurant, photoUrl: displayPhoto };
+    const matchingDishPhoto = restaurant.dishes.find(
+      (d) =>
+        d.photoUrl &&
+        d.foodTypes.some((ft) => filters.foodTypes.includes(ft)) &&
+        allowedPhotoUrls.has(d.photoUrl)
+    )?.photoUrl;
+
+    return matchingDishPhoto && matchingDishPhoto !== restaurant.photoUrl
+      ? { ...restaurant, photoUrl: matchingDishPhoto }
+      : restaurant;
   });
 }
 

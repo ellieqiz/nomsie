@@ -5,16 +5,22 @@ import { FoodIllustration } from './FoodIllustration';
 export const FOOD_PHOTOS = {
   soup: '/src/assets/images/food_fish_soup_1797389709599.jpg',
   noodles: '/src/assets/images/food_ramen_noodles_1797389711656.jpg',
+  beefNoodles: '/src/assets/images/food_beef_noodles_1797497252650.jpg',
+  prawnNoodles: '/src/assets/images/food_prawn_noodles_1797497255551.jpg',
+  fishballNoodles: '/src/assets/images/food_fishball_noodles_1797497254609.jpg',
   chilliPanMee: '/src/assets/images/food_chilli_pan_mee_1797421870020.jpg',
   ramen: '/src/assets/images/food_japanese_ramen_1797419494859.jpg',
   rice: '/src/assets/images/food_rice_claypot_1797389713770.jpg',
+  chickenRice: '/src/assets/images/food_chicken_rice_1797497255780.jpg',
   friedRice: '/src/assets/images/food_wok_fried_rice_1797419492062.jpg',
   wokBox: '/src/assets/images/food_wokhey_box_1797419929050.jpg',
   hotpot: '/src/assets/images/food_hotpot_broth_1797389712632.jpg',
   grilled: '/src/assets/images/food_grilled_seafood_1797389711026.jpg',
+  westernGrill: '/src/assets/images/food_western_grill_1797497255811.jpg',
   burger: '/src/assets/images/food_artisan_burger_1797419495240.jpg',
   seafood: '/src/assets/images/food_grilled_seafood_1797389711026.jpg',
   light: '/src/assets/images/food_light_vietnamese_1797389713165.jpg',
+  cafeBrunch: '/src/assets/images/food_cafe_brunch_1797497253064.jpg',
   dimsum: '/src/assets/images/food_dimsum_dumplings_1797416679109.jpg',
   roastDuck: '/src/assets/images/food_roast_duck_1797416679875.jpg',
   bakKutTeh: '/src/assets/images/food_bak_kut_teh_1797416680441.jpg',
@@ -45,7 +51,7 @@ export function FoodPhoto({
   fallbackSize = 'md',
 }: FoodPhotoProps) {
   const [failed, setFailed] = useState(false);
-  const resolvedSrc = src || getPhotoForKind(kind);
+  const resolvedSrc = src ?? '';
 
   const objectPos =
     crop === 'left'
